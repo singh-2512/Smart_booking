@@ -1,34 +1,60 @@
 package com.smartbooking.security;
 
+import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
- * Baseline HTTP security. The API is stateless (no server session) and denies
- * everything that is not explicitly opened, so a new endpoint is private until
- * it is deliberately exposed. Authentication (JWT access tokens) is added in AUTH-T001.
+ * HTTP security. The API is stateless and authenticates every request with a bearer
+ * access token (OAuth2 resource server, JWT). Rules are deny-by-default: an endpoint is
+ * reachable only if a rule below opens it.
  *
  * Actuator runs on the separate management port, which is never routed through
- * CloudFront/ALB; only probe endpoints are reachable without credentials.
+ * CloudFront/ALB; only probe and metrics endpoints are reachable without credentials.
  */
 @Configuration
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain apiSecurityFilterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain apiSecurityFilterChain(HttpSecurity http, ProblemSecurityHandlers problems) throws Exception {
         http
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .csrf(csrf -> csrf.disable()) // Bearer-token API; cookie endpoints get dedicated CSRF/Origin checks in AUTH-T002.
                 .httpBasic(basic -> basic.disable())
                 .formLogin(form -> form.disable())
                 .headers(Customizer.withDefaults())
+                .oauth2ResourceServer(oauth2 -> oauth2
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()))
+                        .authenticationEntryPoint(problems.authenticationEntryPoint())
+                        .accessDeniedHandler(problems.accessDeniedHandler()))
+                .exceptionHandling(exceptions -> exceptions
+                        .authenticationEntryPoint(problems.authenticationEntryPoint())
+                        .accessDeniedHandler(problems.accessDeniedHandler()))
                 .authorizeHttpRequests(auth -> auth
+                        // Error dispatches render the original failure; they must not be re-authorised.
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info", "/actuator/prometheus").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login").permitAll()
+                        .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/v1/**").authenticated()
                         .anyRequest().denyAll());
         return http.build();
+    }
+
+    /** Maps the {@code roles} claim to {@code ROLE_*} authorities; the principal name is the user id ({@code sub}). */
+    static JwtAuthenticationConverter jwtAuthenticationConverter() {
+        JwtGrantedAuthoritiesConverter authorities = new JwtGrantedAuthoritiesConverter();
+        authorities.setAuthoritiesClaimName(JwtTokenService.ROLES_CLAIM);
+        authorities.setAuthorityPrefix("ROLE_");
+        JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
+        converter.setJwtGrantedAuthoritiesConverter(authorities);
+        return converter;
     }
 }

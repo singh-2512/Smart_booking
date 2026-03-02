@@ -77,3 +77,15 @@ app:
     role: ${APP_RUNTIME_ROLE}
   web:
     public-origin: ${APP_PUBLIC_ORIGIN}
+  security:
+    jwt:
+      issuer: ${JWT_ISSUER:smart-booking}
+      audience: ${JWT_AUDIENCE:smart-booking-api}
+      access-token-ttl: ${JWT_ACCESS_TOKEN_TTL:PT15M}
+      key-id: ${JWT_KEY_ID:smart-booking-1}
+      # PKCS#8 PEM RSA private key (2048+ bits). Required outside the local/test profiles.
+      signing-key: ${JWT_SIGNING_KEY:}
+      allow-ephemeral-key: false
+      # Retired keys still accepted during rotation, e.g. via
+      # APP_SECURITY_JWT_PREVIOUSKEYS_0_KEYID / APP_SECURITY_JWT_PREVIOUSKEYS_0_PUBLICKEY.
+      previous-keys: []

@@ -1,5 +1,12 @@
 # Local development (Docker Compose or running the jar against the Compose services).
 # Secrets still come from environment variables (.env); nothing sensitive lives here.
+app:
+  security:
+    jwt:
+      # Without JWT_SIGNING_KEY a throwaway key is generated at startup: tokens stop working
+      # when the API restarts. Set JWT_SIGNING_KEY in .env to keep sessions across restarts.
+      allow-ephemeral-key: true
+
 management:
   endpoint:
     health:

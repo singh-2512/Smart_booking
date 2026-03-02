@@ -23,6 +23,8 @@ x-backend-env: &backend-env
   AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-local}
   AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-local}
   OTEL_TRACES_ENDPOINT: http://otel-collector:4318/v1/traces
+  # Optional locally: without it the API generates a throwaway signing key at startup.
+  JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:-}
   JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=70 -XX:+ExitOnOutOfMemoryError
 
 # Readiness via the management port; uses bash's /dev/tcp because the JRE image has no curl.

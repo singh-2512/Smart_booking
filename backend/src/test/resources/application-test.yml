@@ -26,3 +26,6 @@ app:
     role: API
   web:
     public-origin: http://localhost:5173
+  security:
+    jwt:
+      allow-ephemeral-key: true

@@ -1,0 +1,6 @@
+# Local development (Docker Compose or running the jar against the Compose services).
+# Secrets still come from environment variables (.env); nothing sensitive lives here.
+management:
+  endpoint:
+    health:
+      show-details: always

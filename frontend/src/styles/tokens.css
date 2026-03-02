@@ -1,0 +1,75 @@
+/*
+ * Design tokens (Part B2): warm off-white canvas, white surfaces, deep navy text,
+ * restrained teal accent, thin borders, modest radii. Slot-state colours are paired
+ * with text labels/patterns in components so state is never conveyed by colour alone.
+ */
+:root {
+  /* Surfaces */
+  --color-canvas: #f7f5f0;
+  --color-surface: #ffffff;
+  --color-surface-muted: #efece5;
+  --color-border: #dcd8cf;
+  --color-border-strong: #b9b4a8;
+
+  /* Text */
+  --color-text: #14233c;
+  --color-text-muted: #4f5b6e;
+  --color-text-inverse: #ffffff;
+
+  /* Accent */
+  --color-accent: #0f766e;
+  --color-accent-hover: #0b5e58;
+  --color-accent-subtle: #e2f1ef;
+  --color-focus: #1d4ed8;
+
+  /* Feedback */
+  --color-danger: #b42318;
+  --color-danger-subtle: #fdecea;
+  --color-warning: #8a5a00;
+  --color-warning-subtle: #fdf3dc;
+  --color-success: #146c43;
+  --color-success-subtle: #e3f4ea;
+
+  /* Slot states (A3.G / Part B2) */
+  --slot-available-bg: #e2f1ef;
+  --slot-available-fg: #0b5e58;
+  --slot-held-bg: #fdf3dc;
+  --slot-held-fg: #6b4600;
+  --slot-confirmed-bg: #14233c;
+  --slot-confirmed-fg: #ffffff;
+  --slot-cancelled-bg: #f3f1ec;
+  --slot-cancelled-fg: #5c6573;
+  --slot-unavailable-bg: #e7e4dd;
+  --slot-unavailable-fg: #4f5b6e;
+
+  /* Typography */
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+
+  /* Spacing (4px scale) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  /* Shape */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --border-width: 1px;
+  --shadow-raised: 0 1px 2px rgb(20 35 60 / 8%);
+
+  /* Layout */
+  --content-max-width: 72rem;
+  --header-height: 3.5rem;
+}

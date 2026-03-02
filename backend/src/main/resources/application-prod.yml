@@ -1,0 +1,15 @@
+# Deployed environments (ECS Fargate). Values are injected by the task definition
+# from Secrets Manager and plain environment variables; see master.md configuration register.
+spring:
+  data:
+    redis:
+      ssl:
+        enabled: true
+
+management:
+  endpoint:
+    health:
+      show-details: never
+  tracing:
+    sampling:
+      probability: ${TRACING_SAMPLING_PROBABILITY:0.1}

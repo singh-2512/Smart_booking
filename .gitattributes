@@ -1,0 +1,14 @@
+# Normalise line endings so shell scripts, wrappers and container init files
+# keep LF when the repository is cloned on Windows.
+* text=auto eol=lf
+
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.jar binary

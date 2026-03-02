@@ -1,0 +1,28 @@
+# Test profile. Connection details for PostgreSQL and Redis come from
+# Testcontainers @ServiceConnection; these values only satisfy required placeholders.
+spring:
+  datasource:
+    url: jdbc:postgresql://overridden-by-testcontainers/test
+    username: test
+    password: test
+  data:
+    redis:
+      host: overridden-by-testcontainers
+
+management:
+  server:
+    port: 0
+  tracing:
+    export:
+      enabled: false
+
+logging:
+  structured:
+    format:
+      console: ""
+
+app:
+  runtime:
+    role: API
+  web:
+    public-origin: http://localhost:5173

@@ -37,6 +37,8 @@ spring:
 server:
   port: ${SERVER_PORT:8080}
   shutdown: graceful
+  # Oversized request lines/headers are rejected by Tomcat with 400 before Spring runs (SEC-08).
+  max-http-request-header-size: 16KB
 
 management:
   server:
@@ -77,6 +79,7 @@ app:
     role: ${APP_RUNTIME_ROLE}
   web:
     public-origin: ${APP_PUBLIC_ORIGIN}
+    max-request-body: ${APP_MAX_REQUEST_BODY:64KB}
   security:
     jwt:
       issuer: ${JWT_ISSUER:smart-booking}

@@ -1,11 +1,17 @@
 package com.smartbooking.web;
 
+import com.smartbooking.observability.CorrelationIdFilter;
 import java.net.URI;
 import java.util.Map;
 import org.springframework.http.ProblemDetail;
 
-/** Builds {@link ProblemDetail} bodies for a {@link ProblemType}. */
+/**
+ * Builds {@link ProblemDetail} bodies for a {@link ProblemType}. Every body carries the
+ * request's {@code correlationId} so a client-reported error can be traced in the logs.
+ */
 public final class Problems {
+
+    public static final String CORRELATION_ID = "correlationId";
 
     private Problems() {
     }
@@ -16,6 +22,10 @@ public final class Problems {
         problem.setTitle(type.title());
         if (instance != null) {
             problem.setInstance(URI.create(instance));
+        }
+        String correlationId = CorrelationIdFilter.current();
+        if (correlationId != null) {
+            problem.setProperty(CORRELATION_ID, correlationId);
         }
         return problem;
     }

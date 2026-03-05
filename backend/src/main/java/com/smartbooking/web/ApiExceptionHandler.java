@@ -42,6 +42,12 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     ResponseEntity<ProblemDetail> handleUnreadable(HttpMessageNotReadableException ex, HttpServletRequest request) {
+        for (Throwable cause = ex; cause != null; cause = cause.getCause()) {
+            if (cause instanceof PayloadTooLargeException) {
+                return respond(Problems.of(ProblemType.PAYLOAD_TOO_LARGE, "The request body is too large.",
+                        request.getRequestURI()));
+            }
+        }
         // The parser message can echo input; it is logged at debug level only.
         log.debug("Unreadable request body", ex);
         return respond(Problems.of(ProblemType.MALFORMED_REQUEST, "The request body is missing or is not valid JSON.",

@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.util.unit.DataSize;
 import org.springframework.validation.annotation.Validated;
 
 /**
@@ -24,6 +25,8 @@ public record AppProperties(
 
     public record Web(
             /* Public origin the browser uses, e.g. http://localhost:5173 or https://app.example.com. */
-            @NotBlank String publicOrigin) {
+            @NotBlank String publicOrigin,
+            /* Largest accepted request body (SEC-08); JSON documents here are small. */
+            @NotNull DataSize maxRequestBody) {
     }
 }

@@ -24,6 +24,7 @@ spring:
           time_zone: UTC
   flyway:
     enabled: ${FLYWAY_ENABLED:true}
+    # Schema only. The local and test profiles add classpath:db/seed (demo data).
     locations: classpath:db/migration
   data:
     redis:

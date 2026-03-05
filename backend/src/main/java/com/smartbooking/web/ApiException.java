@@ -22,6 +22,12 @@ public class ApiException extends RuntimeException {
         this.properties = Map.copyOf(properties);
     }
 
+    /** 400 {@code validation-error} with the same {@code errors[{field, message}]} shape as Bean Validation. */
+    public static ApiException validation(List<Map<String, String>> errors) {
+        return new ApiException(ProblemType.VALIDATION_ERROR, "One or more fields are invalid.",
+                Map.of("errors", List.copyOf(errors)));
+    }
+
     public static ApiException weakPassword(List<String> violations) {
         return new ApiException(ProblemType.WEAK_PASSWORD, "Choose a stronger password.",
                 Map.of("violations", List.copyOf(violations)));

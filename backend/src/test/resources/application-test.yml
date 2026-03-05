@@ -8,6 +8,9 @@ spring:
   data:
     redis:
       host: overridden-by-testcontainers
+  flyway:
+    # Tests run against the same deterministic demo data as local development.
+    locations: classpath:db/migration,classpath:db/seed
 
 management:
   server:

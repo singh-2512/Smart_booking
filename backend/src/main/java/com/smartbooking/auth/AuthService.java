@@ -1,5 +1,6 @@
 package com.smartbooking.auth;
 
+import com.smartbooking.persistence.ConstraintViolations;
 import com.smartbooking.security.JwtTokenService;
 import com.smartbooking.users.Role;
 import com.smartbooking.users.User;
@@ -10,7 +11,6 @@ import com.smartbooking.web.ProblemType;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
-import org.hibernate.exception.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -69,7 +69,7 @@ public class AuthService {
                 }
             });
         } catch (DataIntegrityViolationException e) {
-            if (!violates(e, EMAIL_UNIQUE_CONSTRAINT)) {
+            if (!ConstraintViolations.violates(e, EMAIL_UNIQUE_CONSTRAINT)) {
                 throw e;
             }
             log.debug("Concurrent registration for an existing email; treated as already registered");
@@ -94,15 +94,5 @@ public class AuthService {
 
     private static ApiException invalidCredentials() {
         return new ApiException(ProblemType.INVALID_CREDENTIALS, "The email address or password is incorrect.");
-    }
-
-    static boolean violates(Throwable error, String constraintName) {
-        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
-            if (cause instanceof ConstraintViolationException violation
-                    && constraintName.equalsIgnoreCase(violation.getConstraintName())) {
-                return true;
-            }
-        }
-        return false;
     }
 }

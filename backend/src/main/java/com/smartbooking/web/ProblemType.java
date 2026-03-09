@@ -16,6 +16,8 @@ public enum ProblemType {
     ACCESS_DENIED("access-denied", HttpStatus.FORBIDDEN, "Access denied"),
     NOT_FOUND("not-found", HttpStatus.NOT_FOUND, "Resource not found"),
     METHOD_NOT_ALLOWED("method-not-allowed", HttpStatus.METHOD_NOT_ALLOWED, "Method not allowed"),
+    BOOKING_WINDOW_INVALID("booking-window-invalid", HttpStatus.UNPROCESSABLE_CONTENT,
+            "Requested time cannot be booked"),
     PAYLOAD_TOO_LARGE("payload-too-large", HttpStatus.CONTENT_TOO_LARGE, "Request body too large"),
     UNSUPPORTED_MEDIA_TYPE("unsupported-media-type", HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Unsupported media type"),
     INTERNAL_ERROR("internal-error", HttpStatus.INTERNAL_SERVER_ERROR, "Internal server error");

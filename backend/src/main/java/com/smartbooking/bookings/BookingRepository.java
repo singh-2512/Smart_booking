@@ -1,5 +1,6 @@
 package com.smartbooking.bookings;
 
+import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -7,6 +8,7 @@ import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -15,9 +17,22 @@ public interface BookingRepository extends JpaRepository<Booking, UUID> {
     /** Ownership-scoped lookup: another user's booking is indistinguishable from a missing one. */
     Optional<Booking> findByIdAndUserId(UUID id, UUID userId);
 
-    Page<Booking> findByUserId(UUID userId, Pageable pageable);
+    Page<Booking> findByUserIdAndEndAtAfterOrderByStartAtAsc(UUID userId, Instant now, Pageable pageable);
 
-    Page<Booking> findByUserIdAndStatusIn(UUID userId, List<BookingStatus> statuses, Pageable pageable);
+    Page<Booking> findByUserIdAndEndAtLessThanEqualOrderByStartAtDesc(UUID userId, Instant now, Pageable pageable);
+
+    /**
+     * Row lock for confirm/cancel ({@code SELECT ... FOR UPDATE}). Serialises a confirmation
+     * with the expiry worker and with a concurrent cancellation of the same booking: whoever
+     * locks second sees the first one's committed status.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT b FROM Booking b WHERE b.id = :id AND b.userId = :userId")
+    Optional<Booking> lockByIdAndUserId(@Param("id") UUID id, @Param("userId") UUID userId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT b FROM Booking b WHERE b.id = :id")
+    Optional<Booking> lockById(@Param("id") UUID id);
 
     /**
      * Holds on {@code resourceId} that overlap {@code [start, end)} and whose expiry has passed,

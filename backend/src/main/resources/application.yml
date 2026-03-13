@@ -81,6 +81,9 @@ app:
   web:
     public-origin: ${APP_PUBLIC_ORIGIN}
     max-request-body: ${APP_MAX_REQUEST_BODY:64KB}
+  idempotency:
+    retention: ${IDEMPOTENCY_RETENTION:PT24H}
+    lock-timeout: ${IDEMPOTENCY_LOCK_TIMEOUT:PT5S}
   security:
     jwt:
       issuer: ${JWT_ISSUER:smart-booking}

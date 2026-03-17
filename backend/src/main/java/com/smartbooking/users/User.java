@@ -71,6 +71,20 @@ public class User {
         return Objects.requireNonNull(email).strip().toLowerCase(Locale.ROOT);
     }
 
+    public void markEmailVerified(Instant now) {
+        if (emailVerifiedAt == null) {
+            emailVerifiedAt = Objects.requireNonNull(now);
+        }
+    }
+
+    public void changePasswordHash(String newHash) {
+        this.passwordHash = Objects.requireNonNull(newHash);
+    }
+
+    public void rename(String newDisplayName) {
+        this.displayName = Objects.requireNonNull(newDisplayName).strip();
+    }
+
     public UUID getId() {
         return id;
     }

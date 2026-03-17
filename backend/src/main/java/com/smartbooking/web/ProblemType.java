@@ -26,6 +26,7 @@ public enum ProblemType {
     IDEMPOTENCY_REQUEST_IN_PROGRESS("idempotency-request-in-progress", HttpStatus.CONFLICT, "Request with this idempotency key is still in progress"),
     IDEMPOTENCY_KEY_INVALID("idempotency-key-invalid", HttpStatus.BAD_REQUEST, "Missing or invalid Idempotency-Key header"),
     EMAIL_NOT_VERIFIED("email-not-verified", HttpStatus.FORBIDDEN, "Email address not verified"),
+    INVALID_TOKEN("invalid-token", HttpStatus.BAD_REQUEST, "Invalid or expired link"),
     PAYLOAD_TOO_LARGE("payload-too-large", HttpStatus.CONTENT_TOO_LARGE, "Request body too large"),
     UNSUPPORTED_MEDIA_TYPE("unsupported-media-type", HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Unsupported media type"),
     INTERNAL_ERROR("internal-error", HttpStatus.INTERNAL_SERVER_ERROR, "Internal server error");

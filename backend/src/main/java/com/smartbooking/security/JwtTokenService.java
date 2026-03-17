@@ -21,6 +21,9 @@ public class JwtTokenService {
     /** Claim carrying role names; mapped to {@code ROLE_*} authorities by {@link SecurityConfig}. */
     public static final String ROLES_CLAIM = "roles";
 
+    /** Claim naming the refresh-token family (sign-in session) the access token was issued for. */
+    public static final String SESSION_CLAIM = "sid";
+
     private final JwtEncoder encoder;
     private final JwtProperties properties;
     private final String keyId;
@@ -34,9 +37,14 @@ public class JwtTokenService {
     }
 
     public IssuedToken issueAccessToken(User user) {
+        return issueAccessToken(user, null);
+    }
+
+    /** {@code sessionId} lets "my sessions" mark the current one and keep it on password change. */
+    public IssuedToken issueAccessToken(User user, UUID sessionId) {
         Instant now = clock.instant();
         Instant expiresAt = now.plus(properties.accessTokenTtl());
-        JwtClaimsSet claims = JwtClaimsSet.builder()
+        JwtClaimsSet.Builder builder = JwtClaimsSet.builder()
                 .issuer(properties.issuer())
                 .audience(List.of(properties.audience()))
                 .subject(user.getId().toString())
@@ -44,8 +52,11 @@ public class JwtTokenService {
                 .issuedAt(now)
                 .notBefore(now)
                 .expiresAt(expiresAt)
-                .claim(ROLES_CLAIM, List.of(user.getRole().name()))
-                .build();
+                .claim(ROLES_CLAIM, List.of(user.getRole().name()));
+        if (sessionId != null) {
+            builder.claim(SESSION_CLAIM, sessionId.toString());
+        }
+        JwtClaimsSet claims = builder.build();
         JwsHeader header = JwsHeader.with(SignatureAlgorithm.RS256).keyId(keyId).build();
         String token = encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
         return new IssuedToken(token, expiresAt, properties.accessTokenTtl().toSeconds());

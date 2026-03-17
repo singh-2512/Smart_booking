@@ -81,6 +81,18 @@ app:
   web:
     public-origin: ${APP_PUBLIC_ORIGIN}
     max-request-body: ${APP_MAX_REQUEST_BODY:64KB}
+  auth:
+    refresh:
+      ttl: ${REFRESH_TOKEN_TTL:P14D}
+      reuse-grace: ${REFRESH_TOKEN_REUSE_GRACE:PT10S}
+      cookie-name: sb_refresh
+      cookie-secure: ${REFRESH_COOKIE_SECURE:true}
+    verification-token-ttl: ${EMAIL_VERIFICATION_TTL:PT24H}
+    reset-token-ttl: ${PASSWORD_RESET_TTL:PT1H}
+    admin-bootstrap:
+      email: ${ADMIN_BOOTSTRAP_EMAIL:}
+      password: ${ADMIN_BOOTSTRAP_PASSWORD:}
+      display-name: ${ADMIN_BOOTSTRAP_NAME:Administrator}
   idempotency:
     retention: ${IDEMPOTENCY_RETENTION:PT24H}
     lock-timeout: ${IDEMPOTENCY_LOCK_TIMEOUT:PT5S}

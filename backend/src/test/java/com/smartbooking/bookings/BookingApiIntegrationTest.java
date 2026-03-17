@@ -140,7 +140,8 @@ class BookingApiIntegrationTest extends IntegrationTest {
         assertThat(body(conflict).get("type").asString()).isEqualTo("/problems/booking-conflict");
         // The failed transaction rolled back completely: no booking, audit, outbox or idempotency row.
         assertThat(rows("SELECT count(*) FROM bookings WHERE user_id = ?", other.id())).isZero();
-        assertThat(rows("SELECT count(*) FROM audit_events WHERE actor_id = ?", other.id())).isZero();
+        assertThat(rows("SELECT count(*) FROM audit_events WHERE actor_id = ? AND entity_type = 'booking'", other.id()))
+                .isZero();
         assertThat(rows("SELECT count(*) FROM idempotency_records WHERE user_id = ?", other.id())).isZero();
     }
 

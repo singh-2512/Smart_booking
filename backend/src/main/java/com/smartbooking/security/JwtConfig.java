@@ -1,5 +1,6 @@
 package com.smartbooking.security;
 
+import com.smartbooking.auth.AuthProperties;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
@@ -28,7 +29,7 @@ import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 
 /** Token signing/verification and password hashing beans. */
 @Configuration
-@EnableConfigurationProperties(JwtProperties.class)
+@EnableConfigurationProperties({JwtProperties.class, AuthProperties.class})
 public class JwtConfig {
 
     /** Allowed difference between this server's clock and the token's iat/nbf/exp. */

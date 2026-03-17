@@ -27,6 +27,10 @@ public enum ProblemType {
     IDEMPOTENCY_KEY_INVALID("idempotency-key-invalid", HttpStatus.BAD_REQUEST, "Missing or invalid Idempotency-Key header"),
     EMAIL_NOT_VERIFIED("email-not-verified", HttpStatus.FORBIDDEN, "Email address not verified"),
     INVALID_TOKEN("invalid-token", HttpStatus.BAD_REQUEST, "Invalid or expired link"),
+    RESOURCE_MODIFIED("resource-modified", HttpStatus.CONFLICT, "Resource changed concurrently"),
+    WAITLIST_DUPLICATE("waitlist-duplicate", HttpStatus.CONFLICT, "Already on the waitlist"),
+    WAITLIST_STATE_CONFLICT("waitlist-state-conflict", HttpStatus.CONFLICT, "Waitlist entry is not in a state that allows this"),
+    SLOT_AVAILABLE("slot-available", HttpStatus.CONFLICT, "The time slot is available"),
     PAYLOAD_TOO_LARGE("payload-too-large", HttpStatus.CONTENT_TOO_LARGE, "Request body too large"),
     UNSUPPORTED_MEDIA_TYPE("unsupported-media-type", HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Unsupported media type"),
     INTERNAL_ERROR("internal-error", HttpStatus.INTERNAL_SERVER_ERROR, "Internal server error");

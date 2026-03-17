@@ -8,12 +8,15 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
@@ -52,6 +55,29 @@ public class ApiExceptionHandler {
         log.debug("Unreadable request body", ex);
         return respond(Problems.of(ProblemType.MALFORMED_REQUEST, "The request body is missing or is not valid JSON.",
                 request.getRequestURI()));
+    }
+
+    /** A query or path parameter of the wrong type (e.g. an invalid UUID or enum value). */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    ResponseEntity<ProblemDetail> handleTypeMismatch(
+            MethodArgumentTypeMismatchException ex, HttpServletRequest request) {
+        return respond(Problems.of(ProblemType.VALIDATION_ERROR, "One or more parameters are invalid.",
+                request.getRequestURI(), Map.of("errors", List.of(Map.of("field", ex.getName(), "message", "is invalid")))));
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    ResponseEntity<ProblemDetail> handleMissingParameter(
+            MissingServletRequestParameterException ex, HttpServletRequest request) {
+        return respond(Problems.of(ProblemType.VALIDATION_ERROR, "One or more parameters are missing.",
+                request.getRequestURI(), Map.of("errors", List.of(Map.of("field", ex.getParameterName(), "message", "is required")))));
+    }
+
+    /** Optimistic-lock failure on any versioned entity. */
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    ResponseEntity<ProblemDetail> handleOptimisticLock(
+            ObjectOptimisticLockingFailureException ex, HttpServletRequest request) {
+        return respond(Problems.of(ProblemType.RESOURCE_MODIFIED,
+                "This item was changed by someone else at the same time. Reload and try again.", request.getRequestURI()));
     }
 
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)

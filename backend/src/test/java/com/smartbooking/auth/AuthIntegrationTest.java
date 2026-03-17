@@ -228,10 +228,11 @@ class AuthIntegrationTest extends IntegrationTest {
         users.saveAndFlush(new User(email, "Admin", passwordEncoder.encode(PASSWORD), Role.ADMIN));
         String token = body(login(email, PASSWORD)).get("accessToken").asString();
 
-        // Authorised, but no administrative endpoint exists yet: the request reaches MVC and is a 404.
-        HttpResponse<String> response = get("/api/v1/admin/resources", token);
-        assertThat(response.statusCode()).isEqualTo(404);
-        assertThat(body(response).get("type").asString()).isEqualTo("/problems/not-found");
+        assertThat(get("/api/v1/admin/resources", token).statusCode()).isEqualTo(200);
+        // Authorised paths without a handler still answer with a Problem Details 404.
+        HttpResponse<String> missing = get("/api/v1/admin/no-such-endpoint", token);
+        assertThat(missing.statusCode()).isEqualTo(404);
+        assertThat(body(missing).get("type").asString()).isEqualTo("/problems/not-found");
     }
 
     @Test

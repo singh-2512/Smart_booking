@@ -80,6 +80,7 @@ public class BookingService {
     }
 
     public IdempotencyService.Result createHold(UUID userId, CreateHoldRequest request, String idempotencyKey) {
+        releaseStaleHolds(request);
         try {
             return idempotency.execute(userId, "bookings.hold", idempotencyKey, request, () -> {
                 Booking hold = placeHold(userId, request);
@@ -95,6 +96,33 @@ public class BookingService {
             }
             throw e;
         }
+    }
+
+    /**
+     * Expires stale holds overlapping the request in a short transaction of its own, before the
+     * hold transaction. Their release (and any waitlist offer it triggers, D-04) must commit even
+     * if the hold that follows conflicts; inside the hold transaction a conflict would roll the
+     * expiry back and leave the waitlist stuck until the worker runs. Skipped without locking
+     * when nothing overlapping is stale (the common case).
+     */
+    private void releaseStaleHolds(CreateHoldRequest request) {
+        Instant start = request.startAt().toInstant();
+        Instant end = request.endAt().toInstant();
+        if (!start.isBefore(end)) {
+            return; // invalid interval: the hold transaction reports it
+        }
+        transactions.executeWithoutResult(status -> {
+            Instant now = clock.instant();
+            boolean anyStale = bookings.findActiveOverlapping(request.resourceId(), start, end).stream()
+                    .anyMatch(b -> b.isHoldExpired(now));
+            if (!anyStale) {
+                return;
+            }
+            resourceLocks.lockForBookingWrites(request.resourceId());
+            for (Booking stale : bookings.lockStaleOverlappingHolds(request.resourceId(), start, end, now)) {
+                expireHold(stale, now);
+            }
+        });
     }
 
     /** Runs inside the idempotency transaction. */

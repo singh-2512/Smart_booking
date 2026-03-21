@@ -1,5 +1,10 @@
 # Local development (Docker Compose or running the jar against the Compose services).
 # Secrets still come from environment variables (.env); nothing sensitive lives here.
+springdoc:
+  swagger-ui:
+    # Local only: http://localhost:8080/swagger-ui.html (direct to the API container).
+    enabled: true
+
 spring:
   flyway:
     locations: classpath:db/migration,classpath:db/seed

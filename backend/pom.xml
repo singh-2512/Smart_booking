@@ -70,7 +70,13 @@
             <scope>runtime</scope>
         </dependency>
         <dependency>
-            <!-- Compile scope: ConstraintViolations reads PSQLException's server error details. -->
+            <!-- OpenAPI 3.1 document and Swagger UI (API-04). 3.x is the line for Spring Boot 4. -->
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>3.2.0</version>
+        </dependency>
+        <dependency>
+        <!-- Compile scope: ConstraintViolations reads PSQLException's server error details. -->
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
         </dependency>

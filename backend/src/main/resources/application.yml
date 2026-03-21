@@ -70,6 +70,15 @@ management:
           # OTLP/HTTP endpoint of the OpenTelemetry Collector (local: otel-collector service).
           endpoint: ${OTEL_TRACES_ENDPOINT:http://localhost:4318/v1/traces}
 
+springdoc:
+  api-docs:
+    # Under /api so it is reachable through the same-origin edge (nginx locally, CloudFront in AWS).
+    path: /api/v1/docs/openapi.json
+  swagger-ui:
+    enabled: false
+    path: /swagger-ui.html
+  default-produces-media-type: application/json
+
 logging:
   structured:
     format:

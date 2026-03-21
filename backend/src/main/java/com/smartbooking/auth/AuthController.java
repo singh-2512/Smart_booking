@@ -1,6 +1,7 @@
 package com.smartbooking.auth;
 
 import com.smartbooking.security.CsrfGuard;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import com.smartbooking.users.UserResponse;
 import com.smartbooking.web.ApiException;
 import com.smartbooking.web.Problems;
@@ -72,12 +73,14 @@ public class AuthController {
     }
 
     /** 202: the account may or may not have been created; see {@link AuthResponses.RegistrationAccepted}. */
+    @SecurityRequirements // public: no bearer token
     @PostMapping("/register")
     public ResponseEntity<AuthResponses.RegistrationAccepted> register(@Valid @RequestBody RegisterRequest request) {
         authService.register(request);
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(AuthResponses.RegistrationAccepted.INSTANCE);
     }
 
+    @SecurityRequirements // public: no bearer token
     @PostMapping("/login")
     public ResponseEntity<AuthResponses.TokenResponse> login(@Valid @RequestBody LoginRequest request,
             HttpServletRequest http) {
@@ -85,6 +88,7 @@ public class AuthController {
     }
 
     /** Cookie-authenticated: CSRF/Origin checks apply. Rotates the refresh token. */
+    @SecurityRequirements // public: no bearer token
     @PostMapping("/refresh")
     public ResponseEntity<?> refresh(HttpServletRequest http) {
         csrfGuard.verify(http);
@@ -101,6 +105,7 @@ public class AuthController {
     }
 
     /** Cookie-authenticated: CSRF/Origin checks apply. Always clears the cookie. */
+    @SecurityRequirements // public: no bearer token
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(HttpServletRequest http) {
         csrfGuard.verify(http);
@@ -108,6 +113,7 @@ public class AuthController {
         return ResponseEntity.noContent().header(HttpHeaders.SET_COOKIE, clearCookie().toString()).build();
     }
 
+    @SecurityRequirements // public: no bearer token
     @PostMapping("/verify-email")
     public UserResponse verifyEmail(@Valid @RequestBody VerifyEmailRequest request) {
         return authService.verifyEmail(request.token());
@@ -121,12 +127,14 @@ public class AuthController {
     }
 
     /** 202 whether or not the address has an account (SEC-17). */
+    @SecurityRequirements // public: no bearer token
     @PostMapping("/forgot-password")
     public ResponseEntity<Void> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
         authService.forgotPassword(request.email());
         return ResponseEntity.accepted().build();
     }
 
+    @SecurityRequirements // public: no bearer token
     @PostMapping("/reset-password")
     public ResponseEntity<Void> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
         authService.resetPassword(request.token(), request.newPassword());

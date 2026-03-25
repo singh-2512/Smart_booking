@@ -8,6 +8,16 @@ const apiTarget = process.env.VITE_API_PROXY_TARGET ?? 'http://localhost:8080';
 
 export default defineConfig({
   plugins: [react()],
+  build: {
+    rollupOptions: {
+      output: {
+        // Third-party code changes rarely; a separate chunk stays cached across app releases.
+        manualChunks(id) {
+          return id.includes('node_modules') ? 'vendor' : undefined;
+        },
+      },
+    },
+  },
   server: {
     port: 5173,
     strictPort: true,

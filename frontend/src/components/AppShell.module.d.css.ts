@@ -7,6 +7,9 @@ declare const styles: {
   readonly header: string;
   readonly headerInner: string;
   readonly brand: string;
+  readonly nav: string;
+  readonly account: string;
+  readonly signOut: string;
   readonly navList: string;
   readonly navLink: string;
   readonly navLinkActive: string;

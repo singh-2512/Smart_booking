@@ -30,8 +30,9 @@
   min-height: var(--header-height);
   padding: 0 var(--space-4);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-6);
+  gap: var(--space-2) var(--space-6);
 }
 
 .brand {
@@ -42,8 +43,35 @@
   letter-spacing: -0.01em;
 }
 
+.nav {
+  flex: 1;
+  min-width: 0;
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.signOut {
+  background: none;
+  border: 0;
+  padding: var(--space-2) 0;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.signOut:hover {
+  color: var(--color-text);
+}
+
 .navList {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-4);
   list-style: none;
   margin: 0;
@@ -75,4 +103,17 @@
 
 .main:focus {
   outline: none;
+}
+
+/* On narrow screens the brand and account sit on the first row and the nav gets a row of its own. */
+@media (max-width: 40rem) {
+  .headerInner {
+    padding-block: var(--space-2);
+    justify-content: space-between;
+  }
+
+  .nav {
+    order: 3;
+    flex-basis: 100%;
+  }
 }

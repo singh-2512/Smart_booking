@@ -7,6 +7,7 @@ import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
 import com.nimbusds.jose.proc.JWSVerificationKeySelector;
 import com.nimbusds.jose.proc.SecurityContext;
 import com.nimbusds.jwt.proc.DefaultJWTProcessor;
+import com.smartbooking.config.ApiProcess;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.List;
@@ -27,18 +28,14 @@ import org.springframework.security.oauth2.jwt.JwtTimestampValidator;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 
-/** Token signing/verification and password hashing beans. */
+/** Token signing/verification and password hashing beans (API process only; the worker has no signing key). */
+@ApiProcess
 @Configuration
 @EnableConfigurationProperties({JwtProperties.class, AuthProperties.class})
 public class JwtConfig {
 
     /** Allowed difference between this server's clock and the token's iat/nbf/exp. */
     static final Duration CLOCK_SKEW = Duration.ofSeconds(30);
-
-    @Bean
-    Clock clock() {
-        return Clock.systemUTC();
-    }
 
     @Bean
     JwtKeys jwtKeys(JwtProperties properties) {

@@ -2,6 +2,7 @@ package com.smartbooking.auth;
 
 import com.smartbooking.audit.AuditAction;
 import com.smartbooking.audit.AuditLog;
+import com.smartbooking.config.ApiProcess;
 import com.smartbooking.outbox.EventTypes;
 import com.smartbooking.outbox.Outbox;
 import com.smartbooking.persistence.ConstraintViolations;
@@ -35,6 +36,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * account", reset link) are produced asynchronously from outbox events, so even response
  * timing does not depend on them.
  */
+@ApiProcess
 @Service
 public class AuthService {
 

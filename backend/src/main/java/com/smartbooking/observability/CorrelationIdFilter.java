@@ -1,5 +1,6 @@
 package com.smartbooking.observability;
 
+import com.smartbooking.config.ApiProcess;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -23,6 +24,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * values are restricted to a short, safe alphabet: a client-controlled string must not be
  * able to inject line breaks or markup into logs.
  */
+@ApiProcess
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class CorrelationIdFilter extends OncePerRequestFilter {

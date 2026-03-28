@@ -1,5 +1,6 @@
 package com.smartbooking.security;
 
+import com.smartbooking.config.ApiProcess;
 import com.smartbooking.web.ProblemType;
 import com.smartbooking.web.Problems;
 import jakarta.servlet.http.HttpServletResponse;
@@ -19,6 +20,7 @@ import tools.jackson.databind.json.JsonMapper;
  * The reason a token was rejected (expired, bad signature, wrong audience) is not
  * disclosed beyond the standard {@code invalid_token} error code.
  */
+@ApiProcess
 @Component
 public class ProblemSecurityHandlers {
 

@@ -1,5 +1,6 @@
 package com.smartbooking.security;
 
+import com.smartbooking.config.ApiProcess;
 import com.smartbooking.config.AppProperties;
 import com.smartbooking.web.ApiException;
 import com.smartbooking.web.ProblemType;
@@ -18,6 +19,7 @@ import org.springframework.stereotype.Component;
  *       custom headers without a CORS preflight, which this API never approves.</li>
  * </ol>
  */
+@ApiProcess
 @Component
 public class CsrfGuard {
 

@@ -1,6 +1,7 @@
 package com.smartbooking.users;
 
 import com.smartbooking.auth.RefreshTokenService;
+import com.smartbooking.config.ApiProcess;
 import com.smartbooking.security.JwtTokenService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -22,6 +23,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /** The signed-in user's own account (AUTH-09). Identity comes only from the verified token. */
+@ApiProcess
 @RestController
 @RequestMapping("/api/v1/users/me")
 public class UsersController {

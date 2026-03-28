@@ -13,6 +13,7 @@ import org.springframework.context.annotation.Configuration;
  * default security requirement; public endpoints override it with an empty requirement.
  * Error responses are described from the Problem Details handlers (RFC 9457).
  */
+@ApiProcess
 @Configuration
 public class OpenApiConfig {
 

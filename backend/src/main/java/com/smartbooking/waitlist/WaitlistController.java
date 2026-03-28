@@ -1,6 +1,7 @@
 package com.smartbooking.waitlist;
 
 import com.smartbooking.bookings.BookingDtos.BookingResponse;
+import com.smartbooking.config.ApiProcess;
 import com.smartbooking.web.PageQuery;
 import com.smartbooking.web.PageResponse;
 import jakarta.validation.Valid;
@@ -24,6 +25,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /** Waitlist endpoints (WAIT-01…08). Another user's entry is a 404. */
+@ApiProcess
 @RestController
 @RequestMapping("/api/v1/waitlist")
 public class WaitlistController {

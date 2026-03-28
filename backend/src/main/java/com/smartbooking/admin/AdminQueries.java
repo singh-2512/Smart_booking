@@ -1,5 +1,6 @@
 package com.smartbooking.admin;
 
+import com.smartbooking.config.ApiProcess;
 import com.smartbooking.web.PageQuery;
 import com.smartbooking.web.PageResponse;
 import java.sql.ResultSet;
@@ -21,6 +22,7 @@ import tools.jackson.databind.json.JsonMapper;
  * Read-only projections for administrator oversight (UI-10, AUDIT): bookings across all users
  * and the audit log. Every filter is a bind parameter; the sort order is fixed.
  */
+@ApiProcess
 @Component
 public class AdminQueries {
 

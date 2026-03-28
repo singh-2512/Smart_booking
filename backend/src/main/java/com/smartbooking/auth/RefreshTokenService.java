@@ -2,6 +2,7 @@ package com.smartbooking.auth;
 
 import com.smartbooking.audit.AuditAction;
 import com.smartbooking.audit.AuditLog;
+import com.smartbooking.config.ApiProcess;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Instant;
@@ -23,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
  * event audited ({@code REFRESH_TOKEN_REUSE_DETECTED}). Within the grace period it is treated
  * as a benign race (two tabs refreshing together) and only that request fails.
  */
+@ApiProcess
 @Service
 public class RefreshTokenService {
 

@@ -4,6 +4,10 @@
 spring:
   application:
     name: smart-booking-backend
+  autoconfigure:
+    # No user store: the API authenticates with bearer tokens, the worker not at all. Without this
+    # exclusion the worker would get an in-memory user with a generated password.
+    exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
   threads:
     virtual:
       enabled: true

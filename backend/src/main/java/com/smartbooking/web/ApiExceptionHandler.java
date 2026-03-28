@@ -1,5 +1,6 @@
 package com.smartbooking.web;
 
+import com.smartbooking.config.ApiProcess;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.Map;
@@ -24,6 +25,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
  * response uses a {@link ProblemType}; unexpected exceptions become a generic 500 and
  * never reveal stack traces, SQL or exception messages to the client.
  */
+@ApiProcess
 @RestControllerAdvice
 public class ApiExceptionHandler {
 

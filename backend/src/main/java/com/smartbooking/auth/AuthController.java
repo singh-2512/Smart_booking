@@ -1,5 +1,6 @@
 package com.smartbooking.auth;
 
+import com.smartbooking.config.ApiProcess;
 import com.smartbooking.security.CsrfGuard;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import com.smartbooking.users.UserResponse;
@@ -38,6 +39,7 @@ import org.springframework.web.bind.annotation.RestController;
  * scoped to {@code /api/v1/auth}: JavaScript cannot read it, it is not sent to any other API
  * path, and the SPA keeps the short-lived access token in memory (AUTH-11).
  */
+@ApiProcess
 @RestController
 @RequestMapping("/api/v1/auth")
 public class AuthController {

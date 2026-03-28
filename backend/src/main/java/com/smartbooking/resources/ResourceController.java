@@ -1,5 +1,6 @@
 package com.smartbooking.resources;
 
+import com.smartbooking.config.ApiProcess;
 import com.smartbooking.resources.ResourceDtos.Availability;
 import com.smartbooking.resources.ResourceDtos.ResourceDetail;
 import com.smartbooking.resources.ResourceDtos.ResourceSummary;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /** Public catalogue for signed-in users: search, details and availability (RES-13, UI-02/03). */
+@ApiProcess
 @RestController
 @RequestMapping("/api/v1/resources")
 public class ResourceController {

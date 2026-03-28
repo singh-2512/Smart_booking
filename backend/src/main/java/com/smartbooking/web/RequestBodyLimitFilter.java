@@ -1,5 +1,6 @@
 package com.smartbooking.web;
 
+import com.smartbooking.config.ApiProcess;
 import com.smartbooking.config.AppProperties;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ReadListener;
@@ -24,6 +25,7 @@ import tools.jackson.databind.json.JsonMapper;
  * body without a length (chunked transfer) is counted while it is read; crossing the limit
  * raises {@link PayloadTooLargeException}, which {@link ApiExceptionHandler} maps to 413.
  */
+@ApiProcess
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE + 10)
 public class RequestBodyLimitFilter extends OncePerRequestFilter {

@@ -4,6 +4,7 @@ import com.smartbooking.audit.AuditAction;
 import com.smartbooking.audit.AuditLog;
 import com.smartbooking.auth.PasswordPolicy;
 import com.smartbooking.auth.RefreshTokenService;
+import com.smartbooking.config.ApiProcess;
 import com.smartbooking.web.ApiException;
 import com.smartbooking.web.ProblemType;
 import java.util.List;
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /** The signed-in user's own account: profile, password and sessions (AUTH-09). */
+@ApiProcess
 @Service
 public class AccountService {
 

@@ -1,5 +1,6 @@
 package com.smartbooking.security;
 
+import com.smartbooking.config.ApiProcess;
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -19,6 +20,7 @@ import org.springframework.security.web.SecurityFilterChain;
  * Actuator runs on the separate management port, which is never routed through
  * CloudFront/ALB; only probe and metrics endpoints are reachable without credentials.
  */
+@ApiProcess
 @Configuration
 public class SecurityConfig {
 

@@ -1,5 +1,6 @@
 package com.smartbooking.admin;
 
+import com.smartbooking.config.ApiProcess;
 import com.smartbooking.resources.ResourceDtos.BlackoutRequest;
 import com.smartbooking.resources.ResourceDtos.BlackoutResponse;
 import com.smartbooking.resources.ResourceDtos.ResourceDetail;
@@ -33,6 +34,7 @@ import org.springframework.web.bind.annotation.RestController;
  * Resource administration (RES-01, RES-09/10, UI-09). Every path is under
  * {@code /api/v1/admin/**}, which {@code SecurityConfig} restricts to {@code ROLE_ADMIN}.
  */
+@ApiProcess
 @RestController
 @RequestMapping("/api/v1/admin/resources")
 public class AdminResourceController {

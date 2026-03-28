@@ -1,5 +1,6 @@
 package com.smartbooking.auth;
 
+import com.smartbooking.config.ApiProcess;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Component;
  * composition rules, plus a blocklist. Returns every violated rule so the client can
  * show all of them at once.
  */
+@ApiProcess
 @Component
 public class PasswordPolicy {
 

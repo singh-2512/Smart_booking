@@ -2,6 +2,7 @@ package com.smartbooking.bookings;
 
 import com.smartbooking.bookings.BookingDtos.BookingResponse;
 import com.smartbooking.bookings.BookingDtos.CreateHoldRequest;
+import com.smartbooking.config.ApiProcess;
 import com.smartbooking.idempotency.IdempotencyService;
 import com.smartbooking.web.PageQuery;
 import com.smartbooking.web.PageResponse;
@@ -24,6 +25,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /** Customer booking endpoints. The caller's identity comes only from the verified token. */
+@ApiProcess
 @RestController
 @RequestMapping("/api/v1/bookings")
 public class BookingController {

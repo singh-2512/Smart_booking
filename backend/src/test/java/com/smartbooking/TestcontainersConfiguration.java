@@ -11,6 +11,9 @@ import org.testcontainers.utility.DockerImageName;
  * Real PostgreSQL and Redis for integration tests (STACK-46). Image tags match
  * docker-compose.yml so tests exercise the same server versions as local development.
  * {@code @ServiceConnection} overrides the datasource and Redis connection settings.
+ *
+ * <p>The containers are singletons: the API-role and worker-role test contexts share one
+ * database, as the two processes do in Compose and AWS, and containers start once per run.
  */
 @TestConfiguration(proxyBeanMethods = false)
 public class TestcontainersConfiguration {
@@ -18,16 +21,22 @@ public class TestcontainersConfiguration {
     public static final String POSTGRES_IMAGE = "postgres:18.6-alpine3.24";
     public static final String REDIS_IMAGE = "redis:8.10.2-alpine";
 
+    private static final PostgreSQLContainer POSTGRES =
+            new PostgreSQLContainer(DockerImageName.parse(POSTGRES_IMAGE).asCompatibleSubstituteFor("postgres"));
+
+    private static final GenericContainer<?> REDIS =
+            new GenericContainer<>(DockerImageName.parse(REDIS_IMAGE)).withExposedPorts(6379);
+
     @Bean
     @ServiceConnection
     PostgreSQLContainer postgresContainer() {
-        return new PostgreSQLContainer(DockerImageName.parse(POSTGRES_IMAGE).asCompatibleSubstituteFor("postgres"));
+        return POSTGRES;
     }
 
     @Bean
     @ServiceConnection(name = "redis")
     GenericContainer<?> redisContainer() {
-        return new GenericContainer<>(DockerImageName.parse(REDIS_IMAGE)).withExposedPorts(6379);
+        return REDIS;
     }
 
 }

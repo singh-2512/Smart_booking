@@ -125,6 +125,9 @@ services:
       APP_RUNTIME_ROLE: WORKER
       # The API process owns schema migrations; the worker only validates the schema.
       FLYWAY_ENABLED: "false"
+      # The worker serves no API: with the application port equal to the management port it
+      # listens on one port, which only answers probes and metrics (WorkerSecurityConfig).
+      SERVER_PORT: "8081"
     mem_limit: 768m
     depends_on:
       api:

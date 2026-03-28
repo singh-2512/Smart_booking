@@ -2,6 +2,7 @@ package com.smartbooking.auth;
 
 import com.smartbooking.audit.AuditAction;
 import com.smartbooking.audit.AuditLog;
+import com.smartbooking.config.ApiProcess;
 import com.smartbooking.config.AppProperties;
 import com.smartbooking.config.RuntimeRole;
 import com.smartbooking.users.Role;
@@ -25,6 +26,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * happens. An existing account with that email is never modified, so a restart cannot reset a
  * password that has since been changed. The password must pass the normal password policy.
  */
+@ApiProcess
 @Component
 public class AdminBootstrap implements ApplicationRunner {
 

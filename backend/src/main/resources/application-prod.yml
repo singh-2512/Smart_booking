@@ -13,3 +13,7 @@ management:
   tracing:
     sampling:
       probability: ${TRACING_SAMPLING_PROBABILITY:0.1}
+
+app:
+  notifications:
+    provider: ${EMAIL_PROVIDER:SES}

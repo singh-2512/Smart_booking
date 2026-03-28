@@ -21,7 +21,20 @@
              needs inside the user temp folder ("Unable to establish loopback connection").
              A directory under target/ always works and is harmless on other platforms. -->
         <argLine>-Djdk.net.unixdomain.tmpdir=${project.build.directory}</argLine>
+        <!-- AWS SDK v2 (STACK-13). Released almost daily; pinned to a release at least two weeks old. -->
+        <aws-sdk.version>2.55.16</aws-sdk.version>
     </properties>
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>software.amazon.awssdk</groupId>
+                <artifactId>bom</artifactId>
+                <version>${aws-sdk.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
     <dependencies>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -74,6 +87,35 @@
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
             <version>3.2.0</version>
+        </dependency>
+        <dependency>
+            <!-- Outbox relay and notification consumer (OUTBOX-02/04); ElasticMQ locally (D-03). -->
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>sqs</artifactId>
+            <exclusions>
+                <!-- Only synchronous clients are used (Apache 5 HTTP client); Netty is for async clients. -->
+                <exclusion>
+                    <groupId>software.amazon.awssdk</groupId>
+                    <artifactId>netty-nio-client</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <!-- Email in AWS (OUTBOX-05). -->
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>sesv2</artifactId>
+            <exclusions>
+                <!-- Only synchronous clients are used (Apache 5 HTTP client); Netty is for async clients. -->
+                <exclusion>
+                    <groupId>software.amazon.awssdk</groupId>
+                    <artifactId>netty-nio-client</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <!-- SMTP adapter for Mailpit locally (OUTBOX-05). -->
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
         </dependency>
         <dependency>
         <!-- Compile scope: ConstraintViolations reads PSQLException's server error details. -->

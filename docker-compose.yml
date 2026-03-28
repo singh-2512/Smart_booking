@@ -22,6 +22,7 @@ x-backend-env: &backend-env
   AWS_REGION: ${AWS_REGION:-us-east-1}
   AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-local}
   AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-local}
+  SQS_ENDPOINT: http://elasticmq:9324
   OTEL_TRACES_ENDPOINT: http://otel-collector:4318/v1/traces
   # Optional locally: without it the API generates a throwaway signing key at startup.
   JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:-}
@@ -128,6 +129,8 @@ services:
       # The worker serves no API: with the application port equal to the management port it
       # listens on one port, which only answers probes and metrics (WorkerSecurityConfig).
       SERVER_PORT: "8081"
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
     mem_limit: 768m
     depends_on:
       api:

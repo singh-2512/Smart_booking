@@ -106,6 +106,37 @@ app:
       email: ${ADMIN_BOOTSTRAP_EMAIL:}
       password: ${ADMIN_BOOTSTRAP_PASSWORD:}
       display-name: ${ADMIN_BOOTSTRAP_NAME:Administrator}
+  messaging:
+    # Blank: the SDK's default region chain (AWS_REGION). Endpoint override only for ElasticMQ.
+    region: ${AWS_REGION:}
+    sqs-endpoint: ${SQS_ENDPOINT:}
+    notification-queue: ${NOTIFICATION_QUEUE:smart-booking-notifications}
+  outbox:
+    poll-interval: ${OUTBOX_POLL_INTERVAL:PT0.5S}
+    batch-size: ${OUTBOX_BATCH_SIZE:50}
+    # Longer than any SQS call can take (SDK timeouts are seconds), so a live relay keeps its rows.
+    lease: ${OUTBOX_LEASE:PT30S}
+    max-attempts: ${OUTBOX_MAX_ATTEMPTS:12}
+    backoff-initial: ${OUTBOX_BACKOFF_INITIAL:PT1S}
+    backoff-max: ${OUTBOX_BACKOFF_MAX:PT5M}
+  notifications:
+    # SMTP locally (Mailpit), SES in AWS (application-prod.yml).
+    provider: ${EMAIL_PROVIDER:SMTP}
+    from: "${EMAIL_FROM:Smart Booking <no-reply@smart-booking.example>}"
+    smtp:
+      host: ${SMTP_HOST:localhost}
+      port: ${SMTP_PORT:1025}
+      username: ${SMTP_USERNAME:}
+      password: ${SMTP_PASSWORD:}
+      start-tls: ${SMTP_STARTTLS:false}
+    poll-interval: ${NOTIFICATIONS_POLL_INTERVAL:PT0.2S}
+    receive-wait: ${NOTIFICATIONS_RECEIVE_WAIT:PT10S}
+    # Redelivery delay after a failed attempt: 30 s, 60 s, 120 s, 240 s; the 5th failure goes to the DLQ.
+    retry-backoff-initial: ${NOTIFICATIONS_RETRY_BACKOFF_INITIAL:PT30S}
+    retry-backoff-max: ${NOTIFICATIONS_RETRY_BACKOFF_MAX:PT15M}
+    dead-letter-queue: ${NOTIFICATION_DLQ:smart-booking-notifications-dlq}
+  worker:
+    scheduling-enabled: ${WORKER_SCHEDULING_ENABLED:true}
   idempotency:
     retention: ${IDEMPOTENCY_RETENTION:PT24H}
     lock-timeout: ${IDEMPOTENCY_LOCK_TIMEOUT:PT5S}

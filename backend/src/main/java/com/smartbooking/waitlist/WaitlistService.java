@@ -188,6 +188,22 @@ public class WaitlistService implements SlotReleaseListener {
         });
     }
 
+    /** Expires waiting entries whose interval has started (worker, BOOK-T005). Returns how many. */
+    public int expireLapsedEntries(int limit) {
+        Integer expired = transactions.execute(status -> {
+            Instant now = clock.instant();
+            List<WaitlistEntry> lapsed = entries.lockLapsedWaiting(now, limit);
+            for (WaitlistEntry entry : lapsed) {
+                entry.expire();
+                entries.saveAndFlush(entry);
+                audit.record(null, AuditAction.WAITLIST_ENTRY_EXPIRED, "waitlist", entry.getId(),
+                        Map.of("reason", "interval started"));
+            }
+            return lapsed.size();
+        });
+        return expired == null ? 0 : expired;
+    }
+
     // ------------------------------------------------------------------ promotion (D-04)
 
     @Override

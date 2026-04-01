@@ -40,4 +40,18 @@ public interface WaitlistRepository extends JpaRepository<WaitlistEntry, UUID> {
             """)
     List<WaitlistEntry> lockWaitingOverlapping(@Param("resourceId") UUID resourceId, @Param("from") Instant from,
             @Param("to") Instant to);
+
+    /**
+     * Waiting entries whose interval has started: they can no longer be offered (BOOK-T005).
+     * {@code SKIP LOCKED} is safe here — unlike promotion, order does not matter for expiry, and a
+     * row locked by a promotion is re-examined on the next run.
+     */
+    @Query(value = """
+            SELECT * FROM waitlist_entries
+            WHERE status = 'WAITING' AND start_at <= CAST(:now AS timestamptz)
+            ORDER BY start_at
+            LIMIT :limit
+            FOR UPDATE SKIP LOCKED
+            """, nativeQuery = true)
+    List<WaitlistEntry> lockLapsedWaiting(@Param("now") Instant now, @Param("limit") int limit);
 }

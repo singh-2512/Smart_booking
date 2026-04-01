@@ -23,6 +23,7 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
@@ -162,6 +163,23 @@ public class BookingService {
                 Map.of("resourceId", hold.getResourceId().toString()));
         outbox.enqueue(EventTypes.HOLD_EXPIRED, "booking", hold.getId(), eventPayload(hold));
         releaseListeners.forEach(listener -> listener.onSlotReleased(hold, now));
+    }
+
+    /**
+     * Expires one hold found by the expiry worker (BOOK-04), in its own transaction, with the
+     * same lock order as every booking write: resource lock first, then the row. The row is
+     * re-checked under the lock, so a hold confirmed or cancelled meanwhile (or expired by another
+     * worker or by a hold request) is left alone. Promotion of the next waiter runs in this
+     * transaction (D-04). Returns whether this call expired it.
+     */
+    public boolean expireDueHold(UUID bookingId, UUID resourceId) {
+        return Boolean.TRUE.equals(transactions.execute(status -> {
+            resourceLocks.lockForBookingWrites(resourceId);
+            Instant now = clock.instant();
+            Optional<Booking> hold = bookings.lockById(bookingId).filter(b -> b.isHoldExpired(now));
+            hold.ifPresent(h -> expireHold(h, now));
+            return hold.isPresent();
+        }));
     }
 
     public BookingResponse confirm(UUID userId, UUID bookingId) {

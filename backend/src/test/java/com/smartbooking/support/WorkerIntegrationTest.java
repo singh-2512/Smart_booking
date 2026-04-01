@@ -129,6 +129,21 @@ public abstract class WorkerIntegrationTest {
         return id;
     }
 
+    /** A resource open 00:00–24:00 every day in UTC (15-minute grid, 365-day horizon), as in the API tests. */
+    protected UUID openResource() {
+        UUID id = UUID.randomUUID();
+        jdbcTemplate.update("""
+                INSERT INTO resources (id, name, resource_type, location, capacity, timezone, min_booking_minutes,
+                                       booking_horizon_days, cancellation_cutoff_minutes, created_at, updated_at)
+                VALUES (?, ?, 'MEETING_ROOM', 'Test floor', 4, 'Etc/UTC', 15, 365, 0, now(), now())
+                """, id, "Worker test room " + id);
+        jdbcTemplate.update("""
+                INSERT INTO resource_operating_hours (resource_id, day_of_week, opens_minute, closes_minute)
+                SELECT ?, d, 0, 1440 FROM generate_series(1, 7) AS d
+                """, id);
+        return id;
+    }
+
     protected static String uniqueEmail() {
         return "worker-" + UUID.randomUUID() + "@example.test";
     }

@@ -53,20 +53,6 @@ public interface BookingRepository extends JpaRepository<Booking, UUID> {
     List<Booking> lockStaleOverlappingHolds(@Param("resourceId") UUID resourceId, @Param("start") Instant start,
             @Param("end") Instant end, @Param("now") Instant now);
 
-    /**
-     * A batch of due holds for the expiry worker (BOOK-04). {@code SKIP LOCKED} lets several
-     * worker instances run without blocking on, or double-processing, the same rows; rows
-     * locked by a booking transaction are simply picked up on the next run.
-     */
-    @Query(value = """
-            SELECT * FROM bookings
-            WHERE status = 'HELD' AND hold_expires_at <= CAST(:now AS timestamptz)
-            ORDER BY hold_expires_at
-            LIMIT :limit
-            FOR UPDATE SKIP LOCKED
-            """, nativeQuery = true)
-    List<Booking> lockDueHolds(@Param("now") Instant now, @Param("limit") int limit);
-
     /** Active bookings of a resource overlapping {@code [from, to)}: used by availability reads. */
     @Query(value = """
             SELECT * FROM bookings

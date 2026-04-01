@@ -67,6 +67,12 @@ management:
       probability: ${TRACING_SAMPLING_PROBABILITY:1.0}
     export:
       enabled: ${TRACING_EXPORT_ENABLED:true}
+  otlp:
+    metrics:
+      export:
+        # Metrics are scraped by Prometheus from /actuator/prometheus; only traces go over OTLP.
+        # (Left on, the starter pushes metrics to localhost:4318 and logs a warning every minute.)
+        enabled: false
   opentelemetry:
     tracing:
       export:
@@ -137,6 +143,11 @@ app:
     dead-letter-queue: ${NOTIFICATION_DLQ:smart-booking-notifications-dlq}
   worker:
     scheduling-enabled: ${WORKER_SCHEDULING_ENABLED:true}
+    expiry-interval: ${EXPIRY_INTERVAL:PT5S}
+    expiry-batch-size: ${EXPIRY_BATCH_SIZE:100}
+    maintenance-interval: ${MAINTENANCE_INTERVAL:PT10M}
+    cleanup-batch-size: ${CLEANUP_BATCH_SIZE:1000}
+    outbox-retention: ${OUTBOX_RETENTION:P7D}
   idempotency:
     retention: ${IDEMPOTENCY_RETENTION:PT24H}
     lock-timeout: ${IDEMPOTENCY_LOCK_TIMEOUT:PT5S}

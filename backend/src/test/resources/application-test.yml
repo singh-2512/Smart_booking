@@ -27,6 +27,9 @@ logging:
 app:
   runtime:
     role: API
+  # The suite signs in hundreds of users from one address; RateLimitIntegrationTest turns this on.
+  rate-limits:
+    enabled: false
   web:
     public-origin: http://localhost:5173
   security:

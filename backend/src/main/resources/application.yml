@@ -38,6 +38,7 @@ spring:
       ssl:
         enabled: ${REDIS_SSL_ENABLED:false}
       timeout: 2s
+      connect-timeout: 1s
 
 server:
   port: ${SERVER_PORT:8080}
@@ -100,6 +101,9 @@ app:
   web:
     public-origin: ${APP_PUBLIC_ORIGIN}
     max-request-body: ${APP_MAX_REQUEST_BODY:64KB}
+    # Comma-separated CIDRs of our own proxies. Empty: X-Forwarded-For is never believed.
+    trusted-proxies: ${APP_TRUSTED_PROXIES:}
+    origin-verify-secret: ${APP_ORIGIN_VERIFY_SECRET:}
   auth:
     refresh:
       ttl: ${REFRESH_TOKEN_TTL:P14D}
@@ -112,6 +116,26 @@ app:
       email: ${ADMIN_BOOTSTRAP_EMAIL:}
       password: ${ADMIN_BOOTSTRAP_PASSWORD:}
       display-name: ${ADMIN_BOOTSTRAP_NAME:Administrator}
+  rate-limits:
+    enabled: ${RATE_LIMITS_ENABLED:true}
+    # capacity requests at once, refilled evenly over period. LOCAL_FALLBACK: per-instance bucket at
+    # half capacity while Redis is down; ALLOW: no limit while Redis is down (REDIS-10).
+    rules:
+      login-ip: { capacity: 20, period: PT1M, on-redis-failure: LOCAL_FALLBACK }
+      login-account: { capacity: 10, period: PT15M, on-redis-failure: LOCAL_FALLBACK }
+      register-ip: { capacity: 10, period: PT1H, on-redis-failure: LOCAL_FALLBACK }
+      password-reset-ip: { capacity: 10, period: PT1H, on-redis-failure: LOCAL_FALLBACK }
+      password-reset-account: { capacity: 3, period: PT1H, on-redis-failure: LOCAL_FALLBACK }
+      email-token-ip: { capacity: 20, period: PT1H, on-redis-failure: LOCAL_FALLBACK }
+      resend-verification-user: { capacity: 3, period: PT1H, on-redis-failure: LOCAL_FALLBACK }
+      refresh-ip: { capacity: 120, period: PT1M, on-redis-failure: ALLOW }
+      hold-user: { capacity: 30, period: PT1M, on-redis-failure: ALLOW }
+      waitlist-user: { capacity: 30, period: PT1M, on-redis-failure: ALLOW }
+  cache:
+    enabled: ${CACHE_ENABLED:true}
+    resource-ttl: ${CACHE_RESOURCE_TTL:PT5M}
+    catalogue-ttl: ${CACHE_CATALOGUE_TTL:PT1M}
+    bypass-after-failure: ${CACHE_BYPASS_AFTER_FAILURE:PT5S}
   messaging:
     # Blank: the SDK's default region chain (AWS_REGION). Endpoint override only for ElasticMQ.
     region: ${AWS_REGION:}

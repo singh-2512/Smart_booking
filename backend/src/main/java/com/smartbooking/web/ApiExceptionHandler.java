@@ -1,11 +1,14 @@
 package com.smartbooking.web;
 
 import com.smartbooking.config.ApiProcess;
+import com.smartbooking.ratelimit.RateLimitedException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -33,7 +36,12 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(ApiException.class)
     ResponseEntity<ProblemDetail> handleApi(ApiException ex, HttpServletRequest request) {
-        return respond(Problems.of(ex.problemType(), ex.getMessage(), request.getRequestURI(), ex.properties()));
+        ProblemDetail problem = Problems.of(ex.problemType(), ex.getMessage(), request.getRequestURI(), ex.properties());
+        if (ex instanceof RateLimitedException limited) {
+            return ResponseEntity.status(problem.getStatus()).contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                    .header(HttpHeaders.RETRY_AFTER, Long.toString(limited.retryAfterSeconds())).body(problem);
+        }
+        return respond(problem);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

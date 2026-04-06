@@ -4,6 +4,7 @@ import com.smartbooking.bookings.BookingDtos.BookingResponse;
 import com.smartbooking.bookings.BookingDtos.CreateHoldRequest;
 import com.smartbooking.config.ApiProcess;
 import com.smartbooking.idempotency.IdempotencyService;
+import com.smartbooking.ratelimit.RateLimited;
 import com.smartbooking.web.PageQuery;
 import com.smartbooking.web.PageResponse;
 import jakarta.validation.Valid;
@@ -44,6 +45,7 @@ public class BookingController {
      * key and body returns the original 201 (header {@code Idempotency-Replayed: true}) instead
      * of creating a second hold.
      */
+    @RateLimited(value = "hold-user", by = RateLimited.By.USER)
     @PostMapping("/holds")
     public ResponseEntity<Object> createHold(Authentication authentication,
             @RequestHeader(name = IdempotencyService.HEADER, required = false) String idempotencyKey,

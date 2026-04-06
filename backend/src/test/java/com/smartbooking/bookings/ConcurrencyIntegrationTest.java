@@ -6,7 +6,9 @@ import com.smartbooking.security.JwtTokenService;
 import com.smartbooking.support.IntegrationTest;
 import com.smartbooking.users.UserRepository;
 import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -17,8 +19,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.function.Function;
-import org.junit.jupiter.api.RepetitionInfo;
 import org.junit.jupiter.api.RepeatedTest;
+import org.junit.jupiter.api.RepetitionInfo;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -200,7 +202,9 @@ class ConcurrencyIntegrationTest extends IntegrationTest {
     @Test
     void partiallyOverlappingConcurrentHoldsNeverOverlapInTheDatabase() throws Exception {
         UUID resource = openResource(0);
-        Instant base = hoursFromNow(24 * 14);
+        // 08:00 UTC: the staggered intervals (up to 1h45m later + 1 h) must not cross midnight, because a
+        // booking cannot span two daily opening windows; hoursFromNow() failed this test after 22:00 UTC.
+        Instant base = Instant.now().truncatedTo(ChronoUnit.DAYS).plus(Duration.ofDays(14)).plus(Duration.ofHours(8));
         List<TestUser> people = verifiedUsers(40);
         // Staggered 1-hour intervals every 15 minutes: many pairs overlap, some are adjacent.
         Function<Integer, Instant> startOf = i -> base.plusSeconds(900L * (i % 8));

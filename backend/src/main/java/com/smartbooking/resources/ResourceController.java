@@ -1,5 +1,6 @@
 package com.smartbooking.resources;
 
+import com.smartbooking.cache.CatalogueCache;
 import com.smartbooking.config.ApiProcess;
 import com.smartbooking.resources.ResourceDtos.Availability;
 import com.smartbooking.resources.ResourceDtos.ResourceDetail;
@@ -26,10 +27,12 @@ public class ResourceController {
 
     private final ResourceSearch search;
     private final ResourceService resources;
+    private final CatalogueCache cache;
 
-    public ResourceController(ResourceSearch search, ResourceService resources) {
+    public ResourceController(ResourceSearch search, ResourceService resources, CatalogueCache cache) {
         this.search = search;
         this.resources = resources;
+        this.cache = cache;
     }
 
     /** {@code ?q=&type=&minCapacity=&amenity=a&amenity=b&location=&page=&size=&sort=name,asc}. Active only. */
@@ -39,13 +42,17 @@ public class ResourceController {
             @RequestParam(name = "amenity", required = false) List<String> amenities,
             @RequestParam(required = false) String location, @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer size, @RequestParam(required = false) String sort) {
-        return search.search(new ResourceSearch.Criteria(q, type, minCapacity, amenities, location, false),
-                PageQuery.of(page, size, sort, ResourceSearch.SORT));
+        PageQuery pageQuery = PageQuery.of(page, size, sort, ResourceSearch.SORT);
+        List<String> sortedAmenities = amenities == null ? List.of() : amenities.stream().sorted().toList();
+        String key = String.join("|", "q=" + q, "type=" + type, "minCapacity=" + minCapacity,
+                "amenities=" + sortedAmenities, "location=" + location, "page=" + page, "size=" + size, "sort=" + sort);
+        return cache.search(key, () -> search.search(
+                new ResourceSearch.Criteria(q, type, minCapacity, amenities, location, false), pageQuery));
     }
 
     @GetMapping("/{id}")
     public ResourceDetail detail(@PathVariable UUID id) {
-        return resources.detail(id, false);
+        return cache.resource(id, () -> resources.detail(id, false));
     }
 
     /**

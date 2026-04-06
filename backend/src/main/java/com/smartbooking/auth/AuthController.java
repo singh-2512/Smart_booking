@@ -1,11 +1,15 @@
 package com.smartbooking.auth;
 
 import com.smartbooking.config.ApiProcess;
+import com.smartbooking.ratelimit.RateLimited;
+import com.smartbooking.ratelimit.RateLimitedException;
+import com.smartbooking.ratelimit.RateLimiter;
 import com.smartbooking.security.CsrfGuard;
-import io.swagger.v3.oas.annotations.security.SecurityRequirements;
+import com.smartbooking.users.User;
 import com.smartbooking.users.UserResponse;
 import com.smartbooking.web.ApiException;
 import com.smartbooking.web.Problems;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -49,11 +53,14 @@ public class AuthController {
     private final AuthService authService;
     private final AuthProperties properties;
     private final CsrfGuard csrfGuard;
+    private final RateLimiter rateLimiter;
 
-    public AuthController(AuthService authService, AuthProperties properties, CsrfGuard csrfGuard) {
+    public AuthController(AuthService authService, AuthProperties properties, CsrfGuard csrfGuard,
+            RateLimiter rateLimiter) {
         this.authService = authService;
         this.properties = properties;
         this.csrfGuard = csrfGuard;
+        this.rateLimiter = rateLimiter;
     }
 
     public record VerifyEmailRequest(@NotBlank @Size(max = 100) String token) {
@@ -76,6 +83,7 @@ public class AuthController {
 
     /** 202: the account may or may not have been created; see {@link AuthResponses.RegistrationAccepted}. */
     @SecurityRequirements // public: no bearer token
+    @RateLimited("register-ip")
     @PostMapping("/register")
     public ResponseEntity<AuthResponses.RegistrationAccepted> register(@Valid @RequestBody RegisterRequest request) {
         authService.register(request);
@@ -83,14 +91,17 @@ public class AuthController {
     }
 
     @SecurityRequirements // public: no bearer token
+    @RateLimited("login-ip")
     @PostMapping("/login")
     public ResponseEntity<AuthResponses.TokenResponse> login(@Valid @RequestBody LoginRequest request,
             HttpServletRequest http) {
+        requireWithinLimit("login-account", request.email());
         return tokenResponse(authService.login(request, http.getHeader(HttpHeaders.USER_AGENT)));
     }
 
     /** Cookie-authenticated: CSRF/Origin checks apply. Rotates the refresh token. */
     @SecurityRequirements // public: no bearer token
+    @RateLimited("refresh-ip")
     @PostMapping("/refresh")
     public ResponseEntity<?> refresh(HttpServletRequest http) {
         csrfGuard.verify(http);
@@ -116,12 +127,14 @@ public class AuthController {
     }
 
     @SecurityRequirements // public: no bearer token
+    @RateLimited("email-token-ip")
     @PostMapping("/verify-email")
     public UserResponse verifyEmail(@Valid @RequestBody VerifyEmailRequest request) {
         return authService.verifyEmail(request.token());
     }
 
     /** Signed-in, unverified users ask for a new link. */
+    @RateLimited(value = "resend-verification-user", by = RateLimited.By.USER)
     @PostMapping("/resend-verification")
     public ResponseEntity<Void> resendVerification(@AuthenticationPrincipal Jwt jwt) {
         authService.resendVerification(UUID.fromString(jwt.getSubject()));
@@ -130,17 +143,31 @@ public class AuthController {
 
     /** 202 whether or not the address has an account (SEC-17). */
     @SecurityRequirements // public: no bearer token
+    @RateLimited("password-reset-ip")
     @PostMapping("/forgot-password")
     public ResponseEntity<Void> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        requireWithinLimit("password-reset-account", request.email());
         authService.forgotPassword(request.email());
         return ResponseEntity.accepted().build();
     }
 
     @SecurityRequirements // public: no bearer token
+    @RateLimited("email-token-ip")
     @PostMapping("/reset-password")
     public ResponseEntity<Void> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
         authService.resetPassword(request.token(), request.newPassword());
         return ResponseEntity.noContent().header(HttpHeaders.SET_COOKIE, clearCookie().toString()).build();
+    }
+
+    /**
+     * Per-account limit keyed by the normalised address in the body, after the per-address limit.
+     * Applied whether or not the account exists, so the response reveals nothing (SEC-17).
+     */
+    private void requireWithinLimit(String rule, String email) {
+        RateLimiter.Decision decision = rateLimiter.check(rule, "account:" + User.normaliseEmail(email));
+        if (!decision.allowed()) {
+            throw new RateLimitedException(decision.retryAfter());
+        }
     }
 
     private ResponseEntity<AuthResponses.TokenResponse> tokenResponse(AuthService.SignedIn signedIn) {

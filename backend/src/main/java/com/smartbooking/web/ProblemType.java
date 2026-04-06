@@ -32,6 +32,7 @@ public enum ProblemType {
     WAITLIST_STATE_CONFLICT("waitlist-state-conflict", HttpStatus.CONFLICT, "Waitlist entry is not in a state that allows this"),
     SLOT_AVAILABLE("slot-available", HttpStatus.CONFLICT, "The time slot is available"),
     PAYLOAD_TOO_LARGE("payload-too-large", HttpStatus.CONTENT_TOO_LARGE, "Request body too large"),
+    RATE_LIMITED("rate-limited", HttpStatus.TOO_MANY_REQUESTS, "Too many requests"),
     UNSUPPORTED_MEDIA_TYPE("unsupported-media-type", HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Unsupported media type"),
     INTERNAL_ERROR("internal-error", HttpStatus.INTERNAL_SERVER_ERROR, "Internal server error");
 

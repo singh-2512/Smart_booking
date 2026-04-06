@@ -19,6 +19,8 @@ x-backend-env: &backend-env
   REDIS_HOST: redis
   REDIS_PASSWORD: ${REDIS_PASSWORD:?missing - run cp .env.example .env}
   APP_PUBLIC_ORIGIN: ${APP_PUBLIC_ORIGIN:?missing - run cp .env.example .env}
+  # The nginx edge reaches the API from the Compose network (Docker's private 172.16.0.0/12 range).
+  APP_TRUSTED_PROXIES: 172.16.0.0/12
   AWS_REGION: ${AWS_REGION:-us-east-1}
   AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-local}
   AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-local}

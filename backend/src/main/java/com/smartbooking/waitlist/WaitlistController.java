@@ -2,6 +2,7 @@ package com.smartbooking.waitlist;
 
 import com.smartbooking.bookings.BookingDtos.BookingResponse;
 import com.smartbooking.config.ApiProcess;
+import com.smartbooking.ratelimit.RateLimited;
 import com.smartbooking.web.PageQuery;
 import com.smartbooking.web.PageResponse;
 import jakarta.validation.Valid;
@@ -45,6 +46,7 @@ public class WaitlistController {
      * Not keyed by {@code Idempotency-Key}: the unique index on active entries already makes a
      * retried join harmless (a repeat answers 409 {@code waitlist-duplicate}).
      */
+    @RateLimited(value = "waitlist-user", by = RateLimited.By.USER)
     @PostMapping
     public ResponseEntity<WaitlistService.EntryResponse> join(@AuthenticationPrincipal Jwt jwt,
             @Valid @RequestBody JoinBody body) {

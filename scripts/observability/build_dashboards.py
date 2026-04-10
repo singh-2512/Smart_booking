@@ -134,7 +134,8 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for name, board in [("service-overview.json", service_overview()),
                         ("booking-operations.json", booking_operations())]:
-        (OUT / name).write_text(json.dumps(board, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        (OUT / name).write_text(json.dumps(board, indent=1, ensure_ascii=False) + "\n", encoding="utf-8",
+                                newline="\n")  # LF on Windows too (.gitattributes)
         print(f"wrote {OUT / name} ({len(board['panels'])} panels)")
 
 

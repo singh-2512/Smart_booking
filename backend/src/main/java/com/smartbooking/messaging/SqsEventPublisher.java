@@ -1,6 +1,7 @@
 package com.smartbooking.messaging;
 
 import com.smartbooking.config.WorkerProcess;
+import com.smartbooking.observability.TracePropagation;
 import com.smartbooking.outbox.EventPublisher;
 import java.util.HashMap;
 import java.util.Map;
@@ -20,11 +21,13 @@ public class SqsEventPublisher implements EventPublisher {
     private final SqsClient sqs;
     private final NotificationQueue queue;
     private final JsonMapper json;
+    private final TracePropagation tracing;
 
-    public SqsEventPublisher(SqsClient sqs, NotificationQueue queue, JsonMapper json) {
+    public SqsEventPublisher(SqsClient sqs, NotificationQueue queue, JsonMapper json, TracePropagation tracing) {
         this.sqs = sqs;
         this.queue = queue;
         this.json = json;
+        this.tracing = tracing;
     }
 
     @Override
@@ -33,6 +36,10 @@ public class SqsEventPublisher implements EventPublisher {
         attributes.put(EVENT_TYPE_ATTRIBUTE, text(event.eventType()));
         if (event.correlationId() != null) {
             attributes.put(CORRELATION_ID_ATTRIBUTE, text(event.correlationId()));
+        }
+        String traceparent = tracing.currentTraceparent(); // the relay's producer span (OBS-04)
+        if (traceparent != null) {
+            attributes.put(TracePropagation.TRACEPARENT, text(traceparent));
         }
         sqs.sendMessage(request -> request
                 .queueUrl(queue.url())

@@ -8,6 +8,7 @@ import com.smartbooking.config.AppProperties;
 import com.smartbooking.messaging.EventEnvelope;
 import com.smartbooking.messaging.NotificationQueue;
 import com.smartbooking.messaging.SqsEventPublisher;
+import com.smartbooking.observability.TracePropagation;
 import com.smartbooking.outbox.EventTypes;
 import com.smartbooking.outbox.Outbox;
 import com.smartbooking.outbox.OutboxRelay;
@@ -87,6 +88,9 @@ class NotificationIntegrationTest extends WorkerIntegrationTest {
 
     @Autowired
     MeterRegistry meters;
+
+    @Autowired
+    TracePropagation tracing;
 
     @BeforeEach
     void emptyTheQueue() {
@@ -253,7 +257,7 @@ class NotificationIntegrationTest extends WorkerIntegrationTest {
     private NotificationConsumer consumerWith(EmailSender sender) {
         NotificationService service = new NotificationService(jdbcTemplate, transactionManager, tokens, auth, app,
                 sender, clock, meters);
-        return new NotificationConsumer(sqs, queue, service, properties, json, clock, meters);
+        return new NotificationConsumer(sqs, queue, service, properties, json, clock, meters, tracing);
     }
 
     private static Map<String, Object> booking(UUID bookingId, UUID userId, String start, String end) {

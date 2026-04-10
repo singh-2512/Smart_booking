@@ -104,6 +104,8 @@ services:
     environment:
       <<: *backend-env
       APP_RUNTIME_ROLE: API
+      # service.name of traces and logs, so Jaeger shows the API and the worker as two services.
+      SPRING_APPLICATION_NAME: smart-booking-api
     ports:
       - "127.0.0.1:8080:8080"
       - "127.0.0.1:8081:8081"
@@ -126,6 +128,7 @@ services:
     environment:
       <<: *backend-env
       APP_RUNTIME_ROLE: WORKER
+      SPRING_APPLICATION_NAME: smart-booking-worker
       # The API process owns schema migrations; the worker only validates the schema.
       FLYWAY_ENABLED: "false"
       # The worker serves no API: with the application port equal to the management port it
@@ -148,6 +151,14 @@ services:
       api:
         condition: service_healthy
 
+  # Trace store and UI (OBS-04): http://localhost:16686. In-memory storage — traces are lost on
+  # restart, which is fine for local debugging; AWS uses X-Ray/CloudWatch through ADOT.
+  jaeger:
+    image: jaegertracing/jaeger:2.22.0
+    mem_limit: 256m
+    ports:
+      - "127.0.0.1:16686:16686"
+
   otel-collector:
     image: otel/opentelemetry-collector-contrib:0.163.2
     command: ["--config=/etc/otelcol/config.yml"]
@@ -164,6 +175,7 @@ services:
       - --storage.tsdb.retention.time=7d
     volumes:
       - ./infra/observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./infra/observability/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
       - prometheus-data:/prometheus
     ports:
       - "127.0.0.1:9091:9090"

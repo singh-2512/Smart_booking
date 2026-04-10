@@ -67,6 +67,14 @@ class SmartBookingBackendApplicationTests {
     }
 
     @Test
+    void requestLatencyIsExportedAsAHistogramAndBusinessCountersExist() throws Exception {
+        get(serverPort, "/api/v1/anything"); // at least one request so the timer exists
+        String metrics = get(managementPort, "/actuator/prometheus").body();
+        assertThat(metrics).contains("http_server_requests_seconds_bucket{");
+        assertThat(metrics).contains("booking_conflicts_total");
+    }
+
+    @Test
     void unknownApiEndpointIsDeniedByDefault() throws Exception {
         assertThat(get(serverPort, "/api/v1/anything").statusCode()).isIn(401, 403);
     }

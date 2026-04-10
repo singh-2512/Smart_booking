@@ -1,6 +1,6 @@
 # Local OpenTelemetry Collector. Applications send OTLP here; the collector is the
-# single place that decides where telemetry goes (locally: debug output for now;
-# a trace store is added in OBS-T002; in AWS: the ADOT/CloudWatch pipeline).
+# single place that decides where telemetry goes (locally: traces to Jaeger, logs to debug
+# output; in AWS: the ADOT/CloudWatch pipeline).
 receivers:
   otlp:
     protocols:
@@ -15,6 +15,10 @@ processors:
 exporters:
   debug:
     verbosity: basic
+  otlp_grpc/jaeger:
+    endpoint: jaeger:4317
+    tls:
+      insecure: true # container network only
 
 extensions:
   health_check:
@@ -34,7 +38,7 @@ service:
     traces:
       receivers: [otlp]
       processors: [batch]
-      exporters: [debug]
+      exporters: [otlp_grpc/jaeger]
     logs:
       receivers: [otlp]
       processors: [batch]

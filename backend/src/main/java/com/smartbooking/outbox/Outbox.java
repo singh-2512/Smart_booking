@@ -1,6 +1,7 @@
 package com.smartbooking.outbox;
 
 import com.smartbooking.observability.CorrelationIdFilter;
+import com.smartbooking.observability.TracePropagation;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Instant;
@@ -26,11 +27,13 @@ public class Outbox {
     private final JdbcTemplate jdbc;
     private final JsonMapper json;
     private final Clock clock;
+    private final TracePropagation tracing;
 
-    public Outbox(JdbcTemplate jdbc, JsonMapper json, Clock clock) {
+    public Outbox(JdbcTemplate jdbc, JsonMapper json, Clock clock, TracePropagation tracing) {
         this.jdbc = jdbc;
         this.json = json;
         this.clock = clock;
+        this.tracing = tracing;
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
@@ -39,10 +42,10 @@ public class Outbox {
         Timestamp now = Timestamp.from(clock.instant());
         jdbc.update("""
                 INSERT INTO outbox_events (id, aggregate_type, aggregate_id, event_type, payload, correlation_id,
-                                           status, attempts, available_at, created_at)
-                VALUES (?, ?, ?, ?, ?::jsonb, ?, 'PENDING', 0, ?, ?)
+                                           trace_context, status, attempts, available_at, created_at)
+                VALUES (?, ?, ?, ?, ?::jsonb, ?, ?, 'PENDING', 0, ?, ?)
                 """, id, aggregateType, aggregateId, eventType, json.writeValueAsString(payload),
-                CorrelationIdFilter.current(), now, now);
+                CorrelationIdFilter.current(), tracing.currentTraceparent(), now, now);
         return id;
     }
 

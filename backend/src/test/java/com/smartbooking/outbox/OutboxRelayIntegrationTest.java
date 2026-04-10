@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.smartbooking.messaging.EventEnvelope;
 import com.smartbooking.messaging.SqsEventPublisher;
 import com.smartbooking.observability.CorrelationIdFilter;
+import com.smartbooking.observability.TracePropagation;
 import com.smartbooking.support.WorkerIntegrationTest;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.sql.Timestamp;
@@ -54,6 +55,9 @@ class OutboxRelayIntegrationTest extends WorkerIntegrationTest {
     @Autowired
     SqsEventPublisher sqsPublisher;
 
+    @Autowired
+    TracePropagation tracing;
+
     @BeforeEach
     void publishEverythingAlreadyDue() {
         // Rows left by other test classes sharing the database must not count as this test's work.
@@ -98,7 +102,7 @@ class OutboxRelayIntegrationTest extends WorkerIntegrationTest {
                 Duration.ofSeconds(2), Duration.ofSeconds(8));
         OutboxRelay failing = new OutboxRelay(jdbcTemplate, json, event -> {
             throw new IllegalStateException("SQS unavailable");
-        }, twoAttempts, clock, meters, "failing-relay");
+        }, twoAttempts, clock, meters, tracing, "failing-relay");
         UUID eventId = enqueue(EventTypes.BOOKING_CANCELLED, UUID.randomUUID(), null);
         double failuresBefore = meters.counter("outbox.publish.failures").count();
 
@@ -169,7 +173,7 @@ class OutboxRelayIntegrationTest extends WorkerIntegrationTest {
         // The SQS call outlives the lease: another relay reclaims the row while we wait for SQS.
         OutboxRelay slow = new OutboxRelay(jdbcTemplate, json, event -> jdbcTemplate.update("""
                 UPDATE outbox_events SET leased_by = 'other-relay', lease_expires_at = ?
-                WHERE id = ?""", at(30), event.eventId()), relayProperties(), clock, meters, "slow-relay");
+                WHERE id = ?""", at(30), event.eventId()), relayProperties(), clock, meters, tracing, "slow-relay");
 
         slow.drain();
 
@@ -191,7 +195,7 @@ class OutboxRelayIntegrationTest extends WorkerIntegrationTest {
             OutboxRelay instance = new OutboxRelay(jdbcTemplate, json, sqsPublisher,
                     new OutboxProperties(Duration.ofMillis(500), 10, Duration.ofSeconds(30), 12,
                             Duration.ofSeconds(1), Duration.ofMinutes(5)),
-                    clock, meters, "relay-" + i);
+                    clock, meters, tracing, "relay-" + i);
             relays.add(instance::drain);
         }
         int total = 0;

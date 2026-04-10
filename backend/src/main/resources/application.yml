@@ -49,6 +49,17 @@ server:
 management:
   server:
     port: ${MANAGEMENT_PORT:8081}
+  metrics:
+    distribution:
+      # Histogram buckets, so dashboards and alarms use p50/p95/p99 instead of max (OBS-03).
+      percentiles-histogram:
+        http.server.requests: true
+        outbox.publish.delay: true
+        holds.expiry.lag: true
+        expiry.run: true
+      maximum-expected-value:
+        outbox.publish.delay: 10m
+        holds.expiry.lag: 10m
   endpoints:
     web:
       exposure:
@@ -63,6 +74,11 @@ management:
           include: livenessState
         readiness:
           include: readinessState,db,redis
+  observations:
+    enable:
+      # One span per scheduler tick (relay every 0.5 s) would bury the useful traces; the jobs create
+      # their own producer/consumer spans for each event instead (OBS-04).
+      tasks.scheduled.execution: false
   tracing:
     sampling:
       probability: ${TRACING_SAMPLING_PROBABILITY:1.0}

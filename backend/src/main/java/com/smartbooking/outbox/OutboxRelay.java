@@ -3,11 +3,14 @@ package com.smartbooking.outbox;
 import com.smartbooking.config.WorkerProcess;
 import com.smartbooking.messaging.EventEnvelope;
 import com.smartbooking.observability.CorrelationIdFilter;
+import com.smartbooking.observability.TracePropagation;
 import com.smartbooking.worker.WorkerIdentity;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
+import io.micrometer.tracing.Span;
+import io.micrometer.tracing.Tracer;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Duration;
@@ -62,6 +65,7 @@ public class OutboxRelay {
     private final EventPublisher publisher;
     private final OutboxProperties properties;
     private final Clock clock;
+    private final TracePropagation tracing;
     private final String owner;
 
     private final Counter published;
@@ -74,17 +78,18 @@ public class OutboxRelay {
 
     @Autowired
     public OutboxRelay(JdbcTemplate jdbc, JsonMapper json, EventPublisher publisher, OutboxProperties properties,
-            Clock clock, MeterRegistry meters, WorkerIdentity identity) {
-        this(jdbc, json, publisher, properties, clock, meters, identity.id());
+            Clock clock, MeterRegistry meters, TracePropagation tracing, WorkerIdentity identity) {
+        this(jdbc, json, publisher, properties, clock, meters, tracing, identity.id());
     }
 
     OutboxRelay(JdbcTemplate jdbc, JsonMapper json, EventPublisher publisher, OutboxProperties properties,
-            Clock clock, MeterRegistry meters, String owner) {
+            Clock clock, MeterRegistry meters, TracePropagation tracing, String owner) {
         this.jdbc = jdbc;
         this.json = json;
         this.publisher = publisher;
         this.properties = properties;
         this.clock = clock;
+        this.tracing = tracing;
         this.owner = owner;
         this.published = Counter.builder("outbox.published").description("Outbox events accepted by SQS")
                 .register(meters);
@@ -143,10 +148,10 @@ public class OutboxRelay {
                 FROM due
                 WHERE o.id = due.id
                 RETURNING o.id, o.event_type, o.aggregate_type, o.aggregate_id, o.payload::text, o.correlation_id,
-                          o.attempts, o.created_at
+                          o.attempts, o.created_at, o.trace_context
                 """, (rs, n) -> new ClaimedEvent(rs.getObject(1, UUID.class), rs.getString(2), rs.getString(3),
                         rs.getObject(4, UUID.class), rs.getString(5), rs.getString(6), rs.getInt(7),
-                        rs.getTimestamp(8).toInstant()),
+                        rs.getTimestamp(8).toInstant(), rs.getString(9)),
                 Timestamp.from(now), Timestamp.from(now), properties.batchSize(), owner,
                 Timestamp.from(now.plus(properties.lease())));
         // RETURNING has no order; publish oldest first (best effort — SQS does not keep order anyway).
@@ -158,13 +163,19 @@ public class OutboxRelay {
         if (event.correlationId() != null) {
             MDC.put(CorrelationIdFilter.MDC_KEY, event.correlationId());
         }
-        try {
+        // Continues the trace of the request that wrote the event (OBS-04).
+        Span span = tracing.start("outbox publish " + event.eventType(), Span.Kind.PRODUCER, event.traceContext())
+                .tag("messaging.system", "aws_sqs").tag("outbox.event_id", event.id().toString())
+                .tag("outbox.attempt", Integer.toString(event.attempts()));
+        try (Tracer.SpanInScope scope = tracing.inScope(span)) {
             publisher.publish(new EventEnvelope(event.id(), event.eventType(), event.aggregateType(),
                     event.aggregateId(), event.createdAt(), event.correlationId(), json.readTree(event.payload())));
         } catch (RuntimeException e) {
+            span.error(e);
             recordFailure(event, e);
             return false;
         } finally {
+            span.end();
             MDC.remove(CorrelationIdFilter.MDC_KEY);
         }
         Instant now = clock.instant();
@@ -236,6 +247,6 @@ public class OutboxRelay {
     }
 
     record ClaimedEvent(UUID id, String eventType, String aggregateType, UUID aggregateId, String payload,
-            String correlationId, int attempts, Instant createdAt) {
+            String correlationId, int attempts, Instant createdAt, String traceContext) {
     }
 }

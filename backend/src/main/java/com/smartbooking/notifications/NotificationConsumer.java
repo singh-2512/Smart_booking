@@ -5,8 +5,11 @@ import com.smartbooking.messaging.EventEnvelope;
 import com.smartbooking.messaging.NotificationQueue;
 import com.smartbooking.notifications.NotificationService.Outcome;
 import com.smartbooking.observability.CorrelationIdFilter;
+import com.smartbooking.observability.TracePropagation;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.tracing.Span;
+import io.micrometer.tracing.Tracer;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -49,12 +52,15 @@ public class NotificationConsumer {
     private final NotificationProperties properties;
     private final JsonMapper json;
     private final Clock clock;
+    private final TracePropagation tracing;
     private final AtomicLong dlqDepth = new AtomicLong();
+    private final AtomicLong queueDepth = new AtomicLong();
     private volatile Instant dlqCheckedAt = Instant.EPOCH;
 
     @Autowired
     public NotificationConsumer(SqsClient sqs, NotificationQueue queue, NotificationService notifications,
-            NotificationProperties properties, JsonMapper json, Clock clock, MeterRegistry meters) {
+            NotificationProperties properties, JsonMapper json, Clock clock, MeterRegistry meters,
+            TracePropagation tracing) {
         this.sqs = sqs;
         this.queue = queue;
         this.deadLetters = new NotificationQueue(sqs, properties.deadLetterQueue());
@@ -62,8 +68,12 @@ public class NotificationConsumer {
         this.properties = properties;
         this.json = json;
         this.clock = clock;
+        this.tracing = tracing;
         Gauge.builder("notifications.dlq.depth", dlqDepth, AtomicLong::get)
                 .description("Messages in the notification dead-letter queue (refreshed every 60 s)")
+                .register(meters);
+        Gauge.builder("notifications.queue.depth", queueDepth, AtomicLong::get)
+                .description("Messages waiting in the notification queue (refreshed every 60 s)")
                 .register(meters);
     }
 
@@ -71,7 +81,7 @@ public class NotificationConsumer {
     public void poll() {
         try {
             receiveOnce();
-            refreshDeadLetterDepth();
+            refreshDepths();
         } catch (SdkException e) {
             log.warn("Notification queue unavailable: {}", e.getMessage());
         }
@@ -83,7 +93,8 @@ public class NotificationConsumer {
                         .queueUrl(queue.url())
                         .maxNumberOfMessages(10)
                         .waitTimeSeconds((int) properties.receiveWait().toSeconds())
-                        .messageSystemAttributeNames(MessageSystemAttributeName.APPROXIMATE_RECEIVE_COUNT))
+                        .messageSystemAttributeNames(MessageSystemAttributeName.APPROXIMATE_RECEIVE_COUNT)
+                        .messageAttributeNames(TracePropagation.TRACEPARENT))
                 .messages();
         messages.forEach(this::process);
         return messages.size();
@@ -104,8 +115,14 @@ public class NotificationConsumer {
         if (event.correlationId() != null) {
             MDC.put(CorrelationIdFilter.MDC_KEY, event.correlationId());
         }
-        try {
+        var traceparent = message.messageAttributes().get(TracePropagation.TRACEPARENT);
+        Span span = tracing.start("notification " + event.eventType(), Span.Kind.CONSUMER,
+                        traceparent == null ? null : traceparent.stringValue())
+                .tag("messaging.system", "aws_sqs").tag("outbox.event_id", event.eventId().toString())
+                .tag("messaging.receive_count", Integer.toString(receiveCount));
+        try (Tracer.SpanInScope scope = tracing.inScope(span)) {
             Outcome outcome = notifications.handle(event);
+            span.tag("notification.outcome", outcome.name().toLowerCase());
             switch (outcome) {
                 case SENT, SKIPPED, DUPLICATE -> delete(message);
                 case FAILED -> {
@@ -116,10 +133,12 @@ public class NotificationConsumer {
                 case BUSY -> retryLater(message, receiveCount);
             }
         } catch (DataAccessException e) {
+            span.error(e);
             log.warn("Notification for event {} not processed (database): {}", event.eventId(),
                     e.getMostSpecificCause().getMessage());
             retryLater(message, receiveCount);
         } finally {
+            span.end();
             MDC.remove(CorrelationIdFilter.MDC_KEY);
         }
     }
@@ -134,15 +153,20 @@ public class NotificationConsumer {
                 .receiptHandle(message.receiptHandle()).visibilityTimeout(seconds));
     }
 
-    private void refreshDeadLetterDepth() {
+    private void refreshDepths() {
         Instant now = clock.instant();
         if (Duration.between(dlqCheckedAt, now).compareTo(DLQ_REFRESH) < 0) {
             return;
         }
-        String depth = sqs.getQueueAttributes(request -> request.queueUrl(deadLetters.url())
+        dlqDepth.set(depth(deadLetters));
+        queueDepth.set(depth(queue));
+        dlqCheckedAt = now;
+    }
+
+    private long depth(NotificationQueue target) {
+        String depth = sqs.getQueueAttributes(request -> request.queueUrl(target.url())
                         .attributeNames(QueueAttributeName.APPROXIMATE_NUMBER_OF_MESSAGES))
                 .attributes().get(QueueAttributeName.APPROXIMATE_NUMBER_OF_MESSAGES);
-        dlqDepth.set(depth == null ? 0 : Long.parseLong(depth));
-        dlqCheckedAt = now;
+        return depth == null ? 0 : Long.parseLong(depth);
     }
 }

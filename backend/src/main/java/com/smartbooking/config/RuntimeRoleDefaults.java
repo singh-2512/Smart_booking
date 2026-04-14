@@ -8,8 +8,13 @@ import org.springframework.core.env.MapPropertySource;
 
 /**
  * Settings that follow from the process role and must not be left to each deployment's
- * environment. The worker serves no API, so it never publishes an OpenAPI document or the
- * Swagger UI, whatever the environment says. Registered in {@code META-INF/spring.factories}.
+ * environment. Registered in {@code META-INF/spring.factories}. For the worker:
+ * <ul>
+ *   <li>no OpenAPI document or Swagger UI — it serves no API;</li>
+ *   <li>no Redis health check — only API beans use Redis (cache, rate limits), and in AWS the
+ *       worker's security group has no route to it, so a Redis check would mark a healthy worker
+ *       unready and get it replaced.</li>
+ * </ul>
  */
 public class RuntimeRoleDefaults implements EnvironmentPostProcessor {
 
@@ -20,7 +25,9 @@ public class RuntimeRoleDefaults implements EnvironmentPostProcessor {
         if (RuntimeRole.WORKER.name().equalsIgnoreCase(environment.getProperty("app.runtime.role"))) {
             environment.getPropertySources().addFirst(new MapPropertySource(SOURCE_NAME, Map.of(
                     "springdoc.api-docs.enabled", "false",
-                    "springdoc.swagger-ui.enabled", "false")));
+                    "springdoc.swagger-ui.enabled", "false",
+                    "management.health.redis.enabled", "false",
+                    "management.endpoint.health.group.readiness.include", "readinessState,db")));
         }
     }
 }

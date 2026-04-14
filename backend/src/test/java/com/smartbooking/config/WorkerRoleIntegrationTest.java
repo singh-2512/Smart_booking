@@ -70,6 +70,14 @@ class WorkerRoleIntegrationTest extends WorkerIntegrationTest {
     }
 
     @Test
+    void readinessDoesNotDependOnRedis() {
+        // Only API beans use Redis; in AWS the worker cannot even reach it (security groups).
+        assertThat(context.getEnvironment().getProperty("management.health.redis.enabled")).isEqualTo("false");
+        assertThat(context.getBeanNamesForType(org.springframework.boot.health.contributor.HealthIndicator.class))
+                .noneMatch(name -> name.toLowerCase().contains("redis"));
+    }
+
+    @Test
     void exposesOnlyProbesAndMetrics() throws Exception {
         assertThat(get(managementPort, "/actuator/health/readiness").statusCode()).isEqualTo(200);
         assertThat(get(serverPort, "/api/v1/resources").statusCode()).isEqualTo(403);

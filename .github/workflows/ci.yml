@@ -1,8 +1,10 @@
-# Continuous integration for every push and pull request (CI-01..04, CI-13..15).
-# Later phases add E2E, migration validation, image builds, scans and Terraform checks (CI-T002).
+# Continuous integration for every push and pull request (CI-01…10, CI-13…15).
+# End-to-end tests (CI-05) join with the Playwright suite (TEST-T002).
 #
-# Hardening (CI-15): third-party actions are pinned to full commit SHAs (tag in the
-# trailing comment), the token is read-only, and no secrets are used, so fork PRs are safe.
+# Hardening (CI-15): third-party actions are pinned to full commit SHAs (tag in the trailing
+# comment); scanners and tools run as version-pinned container images instead of extra actions;
+# the token is read-only and no secrets are used, so pull requests from forks are safe.
+# Each stage is its own job, so a failure names the stage that failed (CI-13).
 name: CI
 
 on:
@@ -16,6 +18,12 @@ permissions:
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
+
+env:
+  TRIVY_IMAGE: aquasec/trivy:0.75.0
+  GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1
+  FLYWAY_IMAGE: flyway/flyway:12.4.0-alpine # same Flyway version as the application (Boot 4.1.2)
+  TERRAFORM_IMAGE: hashicorp/terraform:1.17.0
 
 jobs:
   backend:
@@ -32,7 +40,7 @@ jobs:
           distribution: temurin
           java-version: "25"
           cache: maven
-      # Testcontainers uses the runner's Docker daemon for PostgreSQL and Redis.
+      # Testcontainers uses the runner's Docker daemon for PostgreSQL, Redis, ElasticMQ and Mailpit.
       - name: Compile and run unit + integration tests
         run: ./mvnw -B -ntp verify
       - name: Upload test reports
@@ -64,10 +72,91 @@ jobs:
         run: npm run format:check
       - name: Type check
         run: npm run typecheck
-      - name: Unit tests
+      - name: Unit and accessibility tests
         run: npm test
       - name: Production build
         run: npm run build
+
+  migrations:
+    name: Database migrations — empty database, re-run, validate (CI-06)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:18.6-alpine3.24
+        env:
+          POSTGRES_DB: migcheck
+          POSTGRES_USER: migcheck
+          POSTGRES_PASSWORD: migcheck # throwaway CI database
+        options: >-
+          --health-cmd "pg_isready -U migcheck -d migcheck" --health-interval 2s --health-timeout 5s --health-retries 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Migrate, migrate again (must be a no-op), validate checksums
+        run: |
+          fly() {
+            docker run --rm --network "${{ job.services.postgres.network }}" \
+              -v "$PWD/backend/src/main/resources/db:/flyway/db:ro" "$FLYWAY_IMAGE" \
+              -url=jdbc:postgresql://postgres:5432/migcheck -user=migcheck -password=migcheck \
+              -locations=filesystem:/flyway/db/migration,filesystem:/flyway/db/seed "$@"
+          }
+          fly migrate
+          fly migrate | tee second-run.txt
+          grep -q "No migration necessary" second-run.txt
+          fly validate
+          fly info
+
+  images:
+    name: Container images — build and vulnerability scan (CI-07, CI-08)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # One backend image serves both the API and the worker (APP_RUNTIME_ROLE).
+      - name: Build backend image (API and worker)
+        run: docker build --pull -t smart-booking-backend:ci backend
+      - name: Build frontend image (local edge)
+        run: docker build --pull -t smart-booking-frontend:ci frontend
+      - name: Scan images (fixable HIGH/CRITICAL fail the build)
+        run: |
+          for image in smart-booking-backend:ci smart-booking-frontend:ci; do
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" image \
+              --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "$image"
+          done
+      - name: Scan frontend dependencies (package-lock.json)
+        run: |
+          docker run --rm -v "$PWD/frontend:/src:ro" "$TRIVY_IMAGE" fs \
+            --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --skip-dirs /src/node_modules /src
+
+  secrets:
+    name: Secret scan — full history (CI-09)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # every commit, not just the tip
+      - name: Gitleaks
+        run: docker run --rm -v "$PWD:/repo" "$GITLEAKS_IMAGE" git /repo --redact --no-banner
+
+  terraform:
+    name: Terraform — fmt, validate, misconfiguration scan (CI-10)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: terraform fmt -check
+        run: docker run --rm -v "$PWD/infra/terraform:/tf" -w /tf "$TERRAFORM_IMAGE" fmt -check -recursive -diff
+      - name: terraform validate (no backend, no AWS credentials)
+        run: |
+          for dir in bootstrap envs/production; do
+            docker run --rm -v "$PWD/infra/terraform:/tf" -w "/tf/$dir" "$TERRAFORM_IMAGE" init -backend=false -input=false
+            docker run --rm -v "$PWD/infra/terraform:/tf" -w "/tf/$dir" "$TERRAFORM_IMAGE" validate
+          done
+      - name: Trivy misconfiguration scan (justified exceptions are inline #trivy:ignore comments)
+        run: |
+          docker run --rm -v "$PWD/infra/terraform:/src:ro" "$TRIVY_IMAGE" config \
+            --severity HIGH,CRITICAL --exit-code 1 /src
 
   compose:
     name: Compose file validation

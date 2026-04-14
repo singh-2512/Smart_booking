@@ -1,0 +1,18 @@
+# Copy to production.tfvars and fill in (AWS-18). No secrets belong here: database, cache and
+# origin secrets are generated or managed by AWS; the JWT key is stored in Secrets Manager by hand.
+
+region            = "eu-west-2"
+route53_zone_id   = "Z0123456789EXAMPLE"
+app_domain        = "book.example.com"
+origin_domain     = "origin.book.example.com"
+mail_domain       = "example.com"
+email_from        = "Smart Booking <no-reply@example.com>"
+image_tag         = "0123abc" # git SHA of an image already pushed to the ECR repository
+github_repository = "your-org/smart-booking"
+alarm_email       = "ops@example.com"
+
+# Cost/resilience trade-offs (see docs/deployment.md, "Costs"):
+# nat_gateway_per_az = true
+# db_multi_az        = true
+# cache_replicas     = 1
+# api_min_count      = 2

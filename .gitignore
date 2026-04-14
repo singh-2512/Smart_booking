@@ -20,8 +20,11 @@ test-results/
 *.tfstate
 *.tfstate.*
 *.tfplan
+tfplan
 crash.log
-*.auto.tfvars
+# Real variable files and backend settings stay local; *.example copies are committed.
+*.tfvars
+backend.hcl
 !*.example.tfvars
 
 # Load-test output

@@ -1,0 +1,4 @@
+# Copy to backend.hcl after applying infra/terraform/bootstrap; use its state_bucket output.
+bucket = "smart-booking-tfstate-123456789012"
+region = "eu-west-2"
+kms_key_id = "arn:aws:kms:eu-west-2:123456789012:key/00000000-0000-0000-0000-000000000000"

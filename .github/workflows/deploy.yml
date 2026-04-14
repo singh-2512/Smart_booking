@@ -1,0 +1,93 @@
+# Manual production deployment (CI-11, CI-12, AWS-21). Never runs on push.
+#
+# Gate: the `production` GitHub environment (add required reviewers and restrict it to `main`).
+# AWS access: OIDC — the job's token is exchanged for the deploy role created by
+# infra/terraform/modules/github-oidc, whose trust policy accepts only this repository's
+# `production` environment. There are no AWS keys in GitHub.
+# Scope: application releases only (image, task definitions, frontend bundle); Terraform changes
+# are applied by an operator (docs/deployment.md).
+name: Deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false # never interrupt a deployment half-way
+
+jobs:
+  deploy:
+    name: Deploy ${{ github.sha }} to production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: production
+    permissions:
+      contents: read
+      id-token: write # OIDC token for AWS
+    env:
+      IMAGE_TAG: ${{ github.sha }}
+      ECR_REPOSITORY_URL: ${{ vars.ECR_REPOSITORY_URL }}
+      ECS_CLUSTER: ${{ vars.ECS_CLUSTER }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Assume the deploy role (OIDC)
+        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: deploy-${{ github.run_id }}
+
+      - name: Publish the backend image (immutable tag = commit SHA)
+        run: |
+          registry="${ECR_REPOSITORY_URL%%/*}"
+          aws ecr get-login-password | docker login --username AWS --password-stdin "$registry"
+          repository="${ECR_REPOSITORY_URL#*/}"
+          if aws ecr describe-images --repository-name "$repository" --image-ids imageTag="$IMAGE_TAG" >/dev/null 2>&1; then
+            echo "Image $IMAGE_TAG already published; reusing it." >> "$GITHUB_STEP_SUMMARY"
+          else
+            docker build --pull -t "$ECR_REPOSITORY_URL:$IMAGE_TAG" backend
+            docker push "$ECR_REPOSITORY_URL:$IMAGE_TAG"
+          fi
+
+      - name: Register task definitions and update services
+        run: |
+          deploy() {
+            family="$1"; container="$2"; service="$3"
+            aws ecs describe-task-definition --task-definition "$family" --query taskDefinition > current.json
+            jq --arg image "$ECR_REPOSITORY_URL:$IMAGE_TAG" --arg name "$container" '
+              .containerDefinitions |= map(if .name == $name then .image = $image else . end)
+              | del(.taskDefinitionArn, .revision, .status, .requiresAttributes, .compatibilities,
+                    .registeredAt, .registeredBy)' current.json > next.json
+            arn=$(aws ecs register-task-definition --cli-input-json file://next.json \
+                    --query taskDefinition.taskDefinitionArn --output text)
+            aws ecs update-service --cluster "$ECS_CLUSTER" --service "$service" --task-definition "$arn" >/dev/null
+            echo "$service → $arn" >> "$GITHUB_STEP_SUMMARY"
+          }
+          # The API runs Flyway migrations on start-up, so it goes first.
+          deploy "${{ vars.API_TASK_FAMILY }}" api api
+          aws ecs wait services-stable --cluster "$ECS_CLUSTER" --services api
+          deploy "${{ vars.WORKER_TASK_FAMILY }}" worker worker
+          aws ecs wait services-stable --cluster "$ECS_CLUSTER" --services worker
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24.22.1"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build and upload the frontend
+        working-directory: frontend
+        run: |
+          npm ci --no-fund --no-audit
+          npm run build
+          bucket="s3://${{ vars.FRONTEND_BUCKET }}"
+          # Hashed assets never change: cache for a year. index.html must always be revalidated.
+          aws s3 sync dist/assets "$bucket/assets" --cache-control "public, max-age=31536000, immutable"
+          aws s3 sync dist "$bucket" --exclude "assets/*" --cache-control "no-cache" --delete
+          aws cloudfront create-invalidation --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" \
+            --paths "/index.html" "/" >/dev/null
+          echo "Frontend uploaded to $bucket" >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,8 @@
+# Overlay for the throughput runs only (run_load_tests.py applies and removes it):
+#   docker compose -f docker-compose.yml -f tests/load/docker-compose.load.yml up -d --wait api
+# k6 is a single client address, so the per-address limits would measure the limiter, not the
+# booking engine. Rate limiting itself is tested in RateLimitIntegrationTest and through the edge.
+services:
+  api:
+    environment:
+      RATE_LIMITS_ENABLED: "false"

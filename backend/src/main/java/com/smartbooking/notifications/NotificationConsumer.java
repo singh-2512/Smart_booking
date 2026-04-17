@@ -14,6 +14,8 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicLong;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,6 +39,12 @@ import tools.jackson.databind.json.JsonMapper;
  * it is left on the queue with a growing visibility delay (30 s, 60 s, 120 s, …); after the queue's
  * maximum receive count (5) SQS moves it to the dead-letter queue, whose depth is exported as
  * {@code notifications.dlq.depth} for alerting. Unreadable messages take the same path.
+ *
+ * <p>Throughput: the messages of one receive (up to 10) are processed in parallel on virtual threads,
+ * and while batches come back full the queue is drained without waiting for the next poll. The
+ * first version handled one batch sequentially per poll — ~33 messages/s, measured after the k6
+ * runs had queued 72 000 events, which held a new verification email back for half an hour.
+ * Parallel copies of one event are safe: the delivery row lock lets only one of them send.
  */
 @Component
 @WorkerProcess
@@ -44,6 +52,9 @@ public class NotificationConsumer {
 
     private static final Logger log = LoggerFactory.getLogger(NotificationConsumer.class);
     private static final Duration DLQ_REFRESH = Duration.ofSeconds(60);
+    private static final int BATCH = 10; // SQS maximum per receive
+    /** Bounds one poll so the depth gauges and shutdown are not starved during a long backlog. */
+    private static final int MAX_BATCHES_PER_POLL = 200;
 
     private final SqsClient sqs;
     private final NotificationQueue queue;
@@ -80,7 +91,9 @@ public class NotificationConsumer {
     @Scheduled(fixedDelayString = "${app.notifications.poll-interval}")
     public void poll() {
         try {
-            receiveOnce();
+            for (int batch = 0; batch < MAX_BATCHES_PER_POLL && receiveOnce() == BATCH; batch++) {
+                // full batch: more are waiting
+            }
             refreshDepths();
         } catch (SdkException e) {
             log.warn("Notification queue unavailable: {}", e.getMessage());
@@ -91,13 +104,30 @@ public class NotificationConsumer {
     public int receiveOnce() {
         List<Message> messages = sqs.receiveMessage(request -> request
                         .queueUrl(queue.url())
-                        .maxNumberOfMessages(10)
+                        .maxNumberOfMessages(BATCH)
                         .waitTimeSeconds((int) properties.receiveWait().toSeconds())
                         .messageSystemAttributeNames(MessageSystemAttributeName.APPROXIMATE_RECEIVE_COUNT)
                         .messageAttributeNames(TracePropagation.TRACEPARENT))
                 .messages();
-        messages.forEach(this::process);
+        if (messages.size() == 1) {
+            process(messages.getFirst());
+        } else if (!messages.isEmpty()) {
+            // One transaction and SMTP/SES call per message, concurrently (each holds one DB connection).
+            try (ExecutorService parallel = Executors.newVirtualThreadPerTaskExecutor()) {
+                messages.forEach(message -> parallel.submit(() -> processLogged(message)));
+            }
+        }
         return messages.size();
+    }
+
+    /** For the parallel path: a failure (e.g. SQS unreachable on delete) must be logged, not lost in a future. */
+    private void processLogged(Message message) {
+        try {
+            process(message);
+        } catch (RuntimeException e) {
+            log.warn("Notification message {} not processed; SQS will redeliver it: {}", message.messageId(),
+                    e.getMessage());
+        }
     }
 
     private void process(Message message) {

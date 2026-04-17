@@ -1,0 +1,14 @@
+{
+  "name": "smart-booking-e2e",
+  "private": true,
+  "version": "0.0.1",
+  "description": "Playwright end-to-end and accessibility tests against the Compose stack (TEST-20, TEST-21, TEST-30).",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.13.0",
+    "@playwright/test": "1.64.0"
+  }
+}

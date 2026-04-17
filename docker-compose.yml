@@ -106,6 +106,8 @@ services:
       APP_RUNTIME_ROLE: API
       # service.name of traces and logs, so Jaeger shows the API and the worker as two services.
       SPRING_APPLICATION_NAME: smart-booking-api
+      ADMIN_BOOTSTRAP_EMAIL: ${ADMIN_BOOTSTRAP_EMAIL:-}
+      ADMIN_BOOTSTRAP_PASSWORD: ${ADMIN_BOOTSTRAP_PASSWORD:-}
     ports:
       - "127.0.0.1:8080:8080"
       - "127.0.0.1:8081:8081"

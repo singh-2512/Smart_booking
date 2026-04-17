@@ -1,7 +1,0 @@
-
-Running 7 tests using 1 worker
-
-  ✓  1 [desktop] › tests/a11y.spec.ts:19:1 › public pages (2.0s)
-  ✘  2 [desktop] › tests/a11y.spec.ts:27:1 › signed-in pages (10.3s)
-  ✓  3 [desktop] › tests/journeys.spec.ts:26:3 › journeys › register, verify by email, book, survive a reload, cancel (17.4s)
-  ✓  4 [desktop] › tests/journeys.spec.ts:66:3 › journeys › a freed slot is offered to the waiter, who accepts it (1.4s)

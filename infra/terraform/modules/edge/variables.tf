@@ -65,3 +65,9 @@ variable "origin_secret_active" {
     error_message = "origin_secret_active must be \"a\" or \"b\"."
   }
 }
+
+variable "content_security_policy" {
+  description = "Content-Security-Policy for every response (SEC-14). Keep in step with frontend/security-headers.conf, which adds the same policy locally."
+  type        = string
+  default     = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+}

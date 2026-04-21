@@ -16,6 +16,36 @@ async function expectNoViolations(page: Page) {
   expect(summary).toEqual([]);
 }
 
+/**
+ * The same pages also prove the Content Security Policy (SEC-14) fits the app: any blocked script,
+ * style, image or connection fires `securitypolicyviolation`, collected here and expected to be none.
+ */
+let violations: string[] = [];
+
+test.beforeEach(async ({ page }) => {
+  violations = [];
+  await page.exposeFunction('reportCspViolation', (v: string) => violations.push(v));
+  await page.addInitScript(() => {
+    document.addEventListener('securitypolicyviolation', (e) => {
+      (window as unknown as { reportCspViolation: (v: string) => void }).reportCspViolation(
+        `${e.violatedDirective} blocked ${e.blockedURI || 'inline'} on ${location.pathname}`,
+      );
+    });
+  });
+});
+
+test.afterEach(() => {
+  expect(violations).toEqual([]);
+});
+
+test('the SPA is served with a Content Security Policy', async ({ page }) => {
+  const response = await page.goto('/login');
+  const csp = response?.headers()['content-security-policy'] ?? '';
+  expect(csp).toContain("script-src 'self'");
+  expect(csp).toContain("frame-ancestors 'none'");
+  expect(csp).not.toContain('unsafe-inline');
+});
+
 test('public pages', async ({ page }) => {
   for (const path of ['/login', '/register', '/forgot-password']) {
     await page.goto(path);

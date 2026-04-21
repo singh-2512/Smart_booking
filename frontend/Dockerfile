@@ -15,5 +15,6 @@ FROM nginx:1.30.6-alpine
 # CVEs fixed upstream). nginx stays pinned by the tag; only OS packages are brought up to date.
 RUN apk upgrade --no-cache
 COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 8080

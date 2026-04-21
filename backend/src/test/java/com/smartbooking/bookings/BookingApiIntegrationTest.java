@@ -3,7 +3,10 @@ package com.smartbooking.bookings;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.smartbooking.support.IntegrationTest;
+import java.io.OutputStream;
+import java.net.Socket;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
@@ -98,6 +101,43 @@ class BookingApiIntegrationTest extends IntegrationTest {
         assertThat(retry.statusCode()).isEqualTo(201);
         assertThat(retry.headers().firstValue("Idempotency-Replayed")).hasValue("true");
         assertThat(body(retry)).isEqualTo(body(first));
+        assertThat(rows("SELECT count(*) FROM bookings WHERE resource_id = ?", resource)).isEqualTo(1);
+    }
+
+    /**
+     * IDEM-08: the client gives up before the response arrives (timeout, dropped connection) and
+     * retries. The first request is written on a raw socket that is closed without reading, so the
+     * server completes it with nobody listening; the retry must return that hold, not create another.
+     */
+    @Test
+    void retryAfterTheClientAbandonedTheFirstRequestReturnsTheSameHold() throws Exception {
+        TestUser user = verifiedUser();
+        UUID resource = openResource(0);
+        Instant start = hoursFromNow(56);
+        String key = UUID.randomUUID().toString();
+        byte[] payload = json.writeValueAsBytes(holdBody(resource, start, start.plusSeconds(3600)));
+
+        try (Socket socket = new Socket("localhost", port)) {
+            OutputStream out = socket.getOutputStream();
+            out.write(("POST /api/v1/bookings/holds HTTP/1.1\r\nHost: localhost\r\n"
+                    + "Authorization: Bearer " + user.token() + "\r\nIdempotency-Key: " + key + "\r\n"
+                    + "Content-Type: application/json\r\nContent-Length: " + payload.length + "\r\n\r\n")
+                    .getBytes(StandardCharsets.US_ASCII));
+            out.write(payload);
+            out.flush();
+        } // closed without reading the response
+        Instant deadline = Instant.now().plusSeconds(10);
+        while (rows("SELECT count(*) FROM bookings WHERE resource_id = ?", resource) == 0) {
+            assertThat(Instant.now()).as("abandoned request was processed").isBefore(deadline);
+            Thread.sleep(50);
+        }
+        UUID firstId = jdbcTemplate.queryForObject("SELECT id FROM bookings WHERE resource_id = ?", UUID.class, resource);
+
+        HttpResponse<String> retry = hold(user, resource, start, start.plusSeconds(3600), key);
+
+        assertThat(retry.statusCode()).isEqualTo(201);
+        assertThat(retry.headers().firstValue("Idempotency-Replayed")).hasValue("true");
+        assertThat(body(retry).get("id").asString()).isEqualTo(firstId.toString());
         assertThat(rows("SELECT count(*) FROM bookings WHERE resource_id = ?", resource)).isEqualTo(1);
     }
 

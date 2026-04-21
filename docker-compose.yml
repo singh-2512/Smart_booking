@@ -25,6 +25,8 @@ x-backend-env: &backend-env
   AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-local}
   AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-local}
   SQS_ENDPOINT: http://elasticmq:9324
+  S3_ENDPOINT: http://s3:9090
+  MEDIA_BUCKET: smart-booking-assets
   OTEL_TRACES_ENDPOINT: http://otel-collector:4318/v1/traces
   # Optional locally: without it the API generates a throwaway signing key at startup.
   JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:-}

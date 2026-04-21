@@ -2,6 +2,7 @@ package com.smartbooking.web;
 
 import com.smartbooking.config.ApiProcess;
 import com.smartbooking.config.AppProperties;
+import com.smartbooking.media.MediaProperties;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ReadListener;
 import jakarta.servlet.ServletException;
@@ -10,6 +11,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.regex.Pattern;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.MediaType;
@@ -24,23 +26,32 @@ import tools.jackson.databind.json.JsonMapper;
  * <p>A declared {@code Content-Length} over the limit is answered immediately with 413. A
  * body without a length (chunked transfer) is counted while it is read; crossing the limit
  * raises {@link PayloadTooLargeException}, which {@link ApiExceptionHandler} maps to 413.
+ *
+ * <p>The one exception is the photo upload ({@code PUT /api/v1/admin/resources/{id}/photo},
+ * RES-12), limited to {@code app.media.max-photo-size} instead.
  */
 @ApiProcess
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE + 10)
 public class RequestBodyLimitFilter extends OncePerRequestFilter {
 
-    private final long limitBytes;
+    private static final Pattern PHOTO_UPLOAD = Pattern.compile("/api/v1/admin/resources/[^/]+/photo");
+
+    private final long defaultLimit;
+    private final long photoLimit;
     private final JsonMapper jsonMapper;
 
-    public RequestBodyLimitFilter(AppProperties properties, JsonMapper jsonMapper) {
-        this.limitBytes = properties.web().maxRequestBody().toBytes();
+    public RequestBodyLimitFilter(AppProperties properties, MediaProperties media, JsonMapper jsonMapper) {
+        this.defaultLimit = properties.web().maxRequestBody().toBytes();
+        this.photoLimit = media.maxPhotoSize().toBytes();
         this.jsonMapper = jsonMapper;
     }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
+        long limitBytes = "PUT".equals(request.getMethod()) && PHOTO_UPLOAD.matcher(request.getRequestURI()).matches()
+                ? photoLimit : defaultLimit;
         if (request.getContentLengthLong() > limitBytes) {
             response.setStatus(ProblemType.PAYLOAD_TOO_LARGE.status().value());
             response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);

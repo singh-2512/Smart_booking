@@ -121,6 +121,18 @@ export function ResourcesPage() {
           <ul className="resource-list">
             {query.data.items.map((r) => (
               <li key={r.id} className="resource-row">
+                {r.photoUrl ? (
+                  // Decorative here: the name and details next to it say everything the photo would.
+                  <img
+                    className="resource-thumb"
+                    src={r.photoUrl}
+                    alt=""
+                    width={160}
+                    height={107}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : null}
                 <div className="resource-main">
                   <h2>
                     <Link to={`/resources/${r.id}`}>{r.name}</Link>

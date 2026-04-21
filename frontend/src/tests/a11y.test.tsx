@@ -34,6 +34,7 @@ const summary: ResourceSummary = {
   timezone: 'Europe/London',
   slotMinutes: 15,
   active: true,
+  photoUrl: '/media/resources/00000000-0000-7000-8000-000000000004/photo.jpg',
 };
 
 const detail: ResourceDetail = {

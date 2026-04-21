@@ -2,7 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { admin } from '../../api/endpoints.ts';
-import type { AdminBookingRow } from '../../api/types.ts';
+import type { AdminBookingRow, ResourceDetail } from '../../api/types.ts';
 import { formatRange, todayIn } from '../../app/time.ts';
 import {
   Alert,
@@ -172,8 +172,115 @@ export function AdminResourceEditPage() {
           }}
         />
       </div>
+      {detail ? (
+        <PhotoPanel
+          detail={detail}
+          onChange={(saved) => {
+            queryClient.setQueryData(['admin', 'resource', saved.id], saved);
+            void queryClient.invalidateQueries({ queryKey: ['resources'] });
+            void queryClient.invalidateQueries({ queryKey: ['admin', 'resources'] });
+          }}
+        />
+      ) : null}
       {detail ? <BlackoutsPanel resourceId={detail.id} timezone={detail.timezone} /> : null}
     </section>
+  );
+}
+
+const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
+
+/**
+ * The optional photograph (RES-12). Checked here for a fast answer; the server checks the type
+ * from the file's bytes and the size again. Changing the photo does not change the resource's
+ * version, so unsaved edits in the form above are kept.
+ */
+function PhotoPanel({
+  detail,
+  onChange,
+}: {
+  detail: ResourceDetail;
+  onChange: (saved: ResourceDetail) => void;
+}) {
+  const [file, setFile] = useState<File | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [inputKey, setInputKey] = useState(0);
+  const upload = useMutation({
+    mutationFn: (f: File) => admin.uploadPhoto(detail.id, f),
+    onSuccess: (saved) => {
+      setFile(null);
+      setInputKey((k) => k + 1);
+      onChange(saved);
+    },
+  });
+  const remove = useMutation({
+    mutationFn: () => admin.removePhoto(detail.id),
+    onSuccess: onChange,
+  });
+  return (
+    <div className="panel stack">
+      <h2>Photograph</h2>
+      {detail.photoUrl ? (
+        <img
+          className="resource-photo-preview"
+          src={detail.photoUrl}
+          alt={`Current photograph of ${detail.name}`}
+          width={320}
+          height={180}
+        />
+      ) : (
+        <p className="muted">No photograph. The catalogue shows the details only.</p>
+      )}
+      <form
+        className="row"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (file) upload.mutate(file);
+        }}
+      >
+        <Field
+          key={inputKey}
+          label="Photo file"
+          type="file"
+          accept={PHOTO_TYPES.join(',')}
+          hint="JPEG, PNG or WebP, up to 2 MB. Use a freely licensed photo and record its credit in CREDITS.md."
+          onChange={(e) => {
+            const chosen = e.target.files?.[0] ?? null;
+            upload.reset();
+            if (chosen && !PHOTO_TYPES.includes(chosen.type)) {
+              setProblem('Choose a JPEG, PNG or WebP image.');
+              setFile(null);
+            } else if (chosen && chosen.size > MAX_PHOTO_BYTES) {
+              setProblem('The photo must be 2 MB or smaller.');
+              setFile(null);
+            } else {
+              setProblem(null);
+              setFile(chosen);
+            }
+          }}
+        />
+        <Button type="submit" busy={upload.isPending} disabled={!file}>
+          {detail.photoUrl ? 'Replace photo' : 'Upload photo'}
+        </Button>
+        {detail.photoUrl ? (
+          <Button
+            variant="ghost"
+            busy={remove.isPending}
+            onClick={() => {
+              remove.mutate();
+            }}
+          >
+            Remove photo
+          </Button>
+        ) : null}
+      </form>
+      {problem ? (
+        <Alert tone="warning">{problem}</Alert>
+      ) : (
+        <ProblemAlert error={upload.error ?? remove.error} />
+      )}
+      {upload.isSuccess ? <Alert tone="success">Photo updated.</Alert> : null}
+    </div>
   );
 }
 

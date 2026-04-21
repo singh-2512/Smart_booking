@@ -1,3 +1,4 @@
+import { deflateSync } from 'node:zlib';
 import { expect, request, type APIRequestContext, type Page } from '@playwright/test';
 
 /** Node-side access (not the browser): the API through the edge, and Mailpit's HTTP API. */
@@ -76,4 +77,37 @@ export async function selectHalfHour(page: Page, resourceId: string, date: strin
   const hh = String(hour).padStart(2, '0');
   await page.getByRole('button', { name: new RegExp(`^${hh}:00 to ${hh}:15`) }).click();
   await page.getByRole('button', { name: new RegExp(`^${hh}:15 to ${hh}:30`) }).click();
+}
+
+/** A real 4×4 RGB PNG (so the browser can decode it), built here rather than committed as a file. */
+export function testPng(): Buffer {
+  const crcTable = Array.from({ length: 256 }, (_, n) => {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    return c >>> 0;
+  });
+  const crc = (bytes: Buffer) => {
+    let c = 0xffffffff;
+    for (const b of bytes) c = (crcTable[(c ^ b) & 0xff] ?? 0) ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  const chunk = (type: string, data: Buffer) => {
+    const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
+    const length = Buffer.alloc(4);
+    length.writeUInt32BE(data.length);
+    const checksum = Buffer.alloc(4);
+    checksum.writeUInt32BE(crc(body));
+    return Buffer.concat([length, body, checksum]);
+  };
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(4, 0);
+  header.writeUInt32BE(4, 4);
+  header.set([8, 2, 0, 0, 0], 8); // 8-bit RGB
+  const rows = Buffer.concat(Array.from({ length: 4 }, () => Buffer.from([0, ...Array(12).fill(0x0f)])));
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk('IHDR', header),
+    chunk('IDAT', deflateSync(rows)),
+    chunk('IEND', Buffer.alloc(0)),
+  ]);
 }

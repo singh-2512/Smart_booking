@@ -6,6 +6,7 @@ import com.smartbooking.resources.ResourceDtos.BlackoutResponse;
 import com.smartbooking.resources.ResourceDtos.ResourceDetail;
 import com.smartbooking.resources.ResourceDtos.ResourceRequest;
 import com.smartbooking.resources.ResourceDtos.ResourceSummary;
+import com.smartbooking.resources.ResourcePhotoService;
 import com.smartbooking.resources.ResourceSearch;
 import com.smartbooking.resources.ResourceService;
 import com.smartbooking.resources.ResourceType;
@@ -17,6 +18,8 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -26,6 +29,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -42,9 +46,12 @@ public class AdminResourceController {
     private final ResourceService resources;
     private final ResourceSearch search;
 
-    public AdminResourceController(ResourceService resources, ResourceSearch search) {
+    private final ResourcePhotoService photos;
+
+    public AdminResourceController(ResourceService resources, ResourceSearch search, ResourcePhotoService photos) {
         this.resources = resources;
         this.search = search;
+        this.photos = photos;
     }
 
     @GetMapping
@@ -104,6 +111,21 @@ public class AdminResourceController {
             @PathVariable UUID blackoutId) {
         resources.deleteBlackout(admin(jwt), id, blackoutId);
         return ResponseEntity.noContent().build();
+    }
+
+    /**
+     * Replaces the photograph (RES-12). The body is the raw image (JPEG, PNG or WebP, at most
+     * {@code app.media.max-photo-size}); its leading bytes must match the declared type.
+     */
+    @PutMapping(path = "/{id}/photo", consumes = {MediaType.IMAGE_JPEG_VALUE, MediaType.IMAGE_PNG_VALUE, "image/webp"})
+    public ResourceDetail replacePhoto(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
+            @RequestHeader(HttpHeaders.CONTENT_TYPE) MediaType contentType, @RequestBody byte[] content) {
+        return photos.replace(admin(jwt), id, contentType, content);
+    }
+
+    @DeleteMapping("/{id}/photo")
+    public ResourceDetail removePhoto(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+        return photos.remove(admin(jwt), id);
     }
 
     static UUID admin(Jwt jwt) {

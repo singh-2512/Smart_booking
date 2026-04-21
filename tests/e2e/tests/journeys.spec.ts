@@ -10,6 +10,7 @@ import {
   selectHalfHour,
   signIn,
   signInViaApi,
+  testPng,
   uniqueEmail,
 } from './support.ts';
 
@@ -112,8 +113,16 @@ test.describe.serial('journeys', () => {
     await page.getByRole('button', { name: 'Create resource' }).click();
     await expect(page.getByRole('heading', { name })).toBeVisible();
 
+    // A photograph (RES-12): stored in S3Mock, served through the edge's /media/ under the CSP.
+    await page.getByLabel('Photo file').setInputFiles({ name: 'room.png', mimeType: 'image/png', buffer: testPng() });
+    await page.getByRole('button', { name: 'Upload photo' }).click();
+    await expect(page.getByText('Photo updated.')).toBeVisible();
+
     await page.goto(`/?q=${encodeURIComponent(name)}`);
     await expect(page.getByRole('link', { name, exact: true })).toBeVisible();
+    const thumb = page.locator('.resource-thumb').first();
+    await expect(thumb).toHaveAttribute('src', /^\/media\/resources\/.+\.png$/);
+    await expect.poll(() => thumb.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(4);
 
     await page.goto('/admin/audit');
     await expect(page.getByText('RESOURCE_CREATED').first()).toBeVisible();

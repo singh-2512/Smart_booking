@@ -157,6 +157,12 @@ app:
     region: ${AWS_REGION:}
     sqs-endpoint: ${SQS_ENDPOINT:}
     notification-queue: ${NOTIFICATION_QUEUE:smart-booking-notifications}
+  media:
+    # Resource photographs (RES-12): stored under media/ in this bucket and served by the edge at
+    # /media/… (nginx → S3Mock locally, CloudFront → S3 in AWS). Endpoint override only for S3Mock.
+    bucket: ${MEDIA_BUCKET:smart-booking-assets}
+    s3-endpoint: ${S3_ENDPOINT:}
+    max-photo-size: ${MEDIA_MAX_PHOTO_SIZE:2MB}
   outbox:
     poll-interval: ${OUTBOX_POLL_INTERVAL:PT0.5S}
     batch-size: ${OUTBOX_BATCH_SIZE:50}

@@ -101,6 +101,18 @@
             </exclusions>
         </dependency>
         <dependency>
+            <!-- Resource photographs (RES-12); S3Mock locally (D-03). -->
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>s3</artifactId>
+            <exclusions>
+                <!-- Only synchronous clients are used (Apache 5 HTTP client); Netty is for async clients. -->
+                <exclusion>
+                    <groupId>software.amazon.awssdk</groupId>
+                    <artifactId>netty-nio-client</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
             <!-- Email in AWS (OUTBOX-05). -->
             <groupId>software.amazon.awssdk</groupId>
             <artifactId>sesv2</artifactId>

@@ -78,6 +78,15 @@ variable "queue_arn" {
   type = string
 }
 
+variable "media_bucket" {
+  description = "Bucket for resource photographs (RES-12); the API writes media/resources/*."
+  type        = string
+}
+
+variable "media_bucket_arn" {
+  type = string
+}
+
 variable "dlq_name" {
   type = string
 }

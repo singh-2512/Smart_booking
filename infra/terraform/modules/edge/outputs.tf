@@ -37,3 +37,11 @@ output "origin_secret_arn" {
 output "https_listener_arn" {
   value = aws_lb_listener.https.arn
 }
+
+output "media_bucket" {
+  value = aws_s3_bucket.media.bucket
+}
+
+output "media_bucket_arn" {
+  value = aws_s3_bucket.media.arn
+}

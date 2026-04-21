@@ -123,6 +123,10 @@ export const waitlist = {
 
 // ---------------------------------------------------------------- administration
 export const admin = {
+  uploadPhoto: (id: string, file: File) =>
+    api<ResourceDetail>(`/admin/resources/${id}/photo`, { method: 'PUT', file }),
+  removePhoto: (id: string) =>
+    api<ResourceDetail>(`/admin/resources/${id}/photo`, { method: 'DELETE' }),
   resources: (q: string, page = 0) =>
     api<Page<ResourceSummary>>(`/admin/resources${query({ q, page, size: 20 })}`),
   resource: (id: string) => api<ResourceDetail>(`/admin/resources/${id}`),

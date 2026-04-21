@@ -64,23 +64,28 @@ public final class ResourceDtos {
 
     /** Catalogue entry (search results). */
     public record ResourceSummary(UUID id, String name, ResourceType type, String location, int capacity,
-            List<String> amenities, String timezone, int slotMinutes, boolean active) {
+            List<String> amenities, String timezone, int slotMinutes, boolean active, String photoUrl) {
 
         static ResourceSummary from(Resource r) {
             return new ResourceSummary(r.getId(), r.getName(), r.getType(), r.getLocation(), r.getCapacity(),
-                    r.getAmenities(), r.getZone().getId(), r.getPolicy().slotMinutes(), r.isActive());
+                    r.getAmenities(), r.getZone().getId(), r.getPolicy().slotMinutes(), r.isActive(), photoUrlOf(r));
         }
     }
 
     public record ResourceDetail(UUID id, String name, String description, ResourceType type, String location,
             int capacity, List<String> amenities, String timezone, boolean active, PolicyDto policy,
-            List<HoursDto> operatingHours, long version) {
+            List<HoursDto> operatingHours, long version, String photoUrl) {
 
         static ResourceDetail from(Resource r) {
             return new ResourceDetail(r.getId(), r.getName(), r.getDescription(), r.getType(), r.getLocation(),
                     r.getCapacity(), r.getAmenities(), r.getZone().getId(), r.isActive(), PolicyDto.from(r.getPolicy()),
-                    r.getOperatingHours().stream().map(HoursDto::from).toList(), r.getVersion());
+                    r.getOperatingHours().stream().map(HoursDto::from).toList(), r.getVersion(), photoUrlOf(r));
         }
+    }
+
+    /** Same-origin path of the photograph (the edge serves {@code /media/*}), or null without one. */
+    static String photoUrlOf(Resource r) {
+        return r.getPhotoKey() == null ? null : "/" + r.getPhotoKey();
     }
 
     public record BlackoutRequest(@NotNull OffsetDateTime startsAt, @NotNull OffsetDateTime endsAt,

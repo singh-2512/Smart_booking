@@ -108,6 +108,8 @@ export function refreshSession(): Promise<TokenResponse | null> {
 export interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
+  /** A raw body (a photo upload) sent with its own type instead of JSON. */
+  file?: Blob;
   headers?: Record<string, string>;
   /** Skip the automatic refresh-and-retry (used by the auth endpoints themselves). */
   noRetry?: boolean;
@@ -117,7 +119,9 @@ export interface RequestOptions {
 export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const send = () => {
     const headers: Record<string, string> = { Accept: 'application/json', ...options.headers };
-    if (options.body !== undefined) {
+    if (options.file) {
+      headers['Content-Type'] = options.file.type;
+    } else if (options.body !== undefined) {
       headers['Content-Type'] = 'application/json';
     }
     if (accessToken) {
@@ -128,7 +132,9 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
       headers,
       credentials: 'same-origin',
     };
-    if (options.body !== undefined) {
+    if (options.file) {
+      init.body = options.file;
+    } else if (options.body !== undefined) {
       init.body = JSON.stringify(options.body);
     }
     if (options.signal) {

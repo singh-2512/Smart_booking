@@ -131,6 +131,8 @@ module "app" {
   origin_secret_arn        = module.edge.origin_secret_arn
   queue_name               = module.messaging.queue_name
   queue_arn                = module.messaging.queue_arn
+  media_bucket             = module.edge.media_bucket
+  media_bucket_arn         = module.edge.media_bucket_arn
   dlq_name                 = module.messaging.dlq_name
   dlq_arn                  = module.messaging.dlq_arn
   ses_identity_arn         = module.messaging.ses_identity_arn

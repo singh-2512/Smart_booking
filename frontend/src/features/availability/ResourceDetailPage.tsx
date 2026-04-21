@@ -114,6 +114,16 @@ export function ResourceDetailPage() {
           </p>
         </div>
       </header>
+      {resource.photoUrl ? (
+        <img
+          className="resource-photo"
+          src={resource.photoUrl}
+          alt={`${resource.name}, ${resource.location}`}
+          width={960}
+          height={540}
+          decoding="async"
+        />
+      ) : null}
 
       <div className="split">
         <div className="panel stack">

@@ -58,6 +58,8 @@ export interface ResourceSummary {
   timezone: string;
   slotMinutes: number;
   active: boolean;
+  /** Same-origin path under /media/, or null when the resource has no photograph (RES-12). */
+  photoUrl: string | null;
 }
 
 export interface ResourceDetail {
@@ -73,6 +75,7 @@ export interface ResourceDetail {
   policy: Policy;
   operatingHours: Hours[];
   version: number;
+  photoUrl: string | null;
 }
 
 export interface ResourceRequest {

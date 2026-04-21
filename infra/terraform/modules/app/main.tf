@@ -163,6 +163,21 @@ resource "aws_iam_role_policy" "api_telemetry" {
   policy = data.aws_iam_policy_document.telemetry.json
 }
 
+# Only the API stores photographs, and only under media/resources/ (SEC-11).
+data "aws_iam_policy_document" "api_media" {
+  statement {
+    sid       = "ResourcePhotos"
+    actions   = ["s3:PutObject", "s3:DeleteObject"]
+    resources = ["${var.media_bucket_arn}/media/resources/*"]
+  }
+}
+
+resource "aws_iam_role_policy" "api_media" {
+  name   = "media"
+  role   = aws_iam_role.api_task.id
+  policy = data.aws_iam_policy_document.api_media.json
+}
+
 resource "aws_iam_role" "worker_task" {
   name               = "${var.name}-worker-task"
   assume_role_policy = data.aws_iam_policy_document.ecs_tasks_assume.json
@@ -233,6 +248,7 @@ resource "aws_ecs_task_definition" "api" {
         { name = "APP_RUNTIME_ROLE", value = "API" },
         { name = "SPRING_APPLICATION_NAME", value = "smart-booking-api" },
         { name = "APP_TRUSTED_PROXIES", value = join(",", var.alb_subnet_cidrs) },
+        { name = "MEDIA_BUCKET", value = var.media_bucket },
       ], var.admin_bootstrap_email == "" ? [] : [{ name = "ADMIN_BOOTSTRAP_EMAIL", value = var.admin_bootstrap_email }])
       secrets = concat([
         { name = "DB_PASSWORD", valueFrom = "${var.db_master_secret_arn}:password::" },

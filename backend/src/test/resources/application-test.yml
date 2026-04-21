@@ -32,6 +32,9 @@ app:
     enabled: false
   web:
     public-origin: http://localhost:5173
+  # AWS clients need a region to be built; no test reaches AWS (emulator endpoints are set per test class).
+  messaging:
+    region: us-east-1
   security:
     jwt:
       allow-ephemeral-key: true

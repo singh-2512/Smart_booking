@@ -111,7 +111,7 @@ class CatalogueCacheIntegrationTest extends IntegrationTest {
         ResourceDetail fresh = resources.detail(id, false);
         ResourceDetail stale = new ResourceDetail(id, "Stale name", fresh.description(), fresh.type(), fresh.location(),
                 fresh.capacity(), fresh.amenities(), fresh.timezone(), fresh.active(), fresh.policy(),
-                fresh.operatingHours(), fresh.version());
+                fresh.operatingHours(), fresh.version(), fresh.photoUrl());
 
         // The admin change commits and invalidates while this reader is still loading the old row.
         ResourceDetail first = cache.resource(id, () -> {

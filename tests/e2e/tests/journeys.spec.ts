@@ -89,7 +89,9 @@ test.describe.serial('journeys', () => {
 
     // The owner cancels: the same transaction offers the slot to the waiter (D-04).
     expect((await owner.post(`/api/v1/bookings/${bookingId}/cancel`, auth)).status()).toBe(200);
-    await page.reload();
+    // WAIT-06: the waiter is told by email (outbox → SQS → worker → Mailpit), with the deadline.
+    const offerLink = await linkFromEmail(customer.email, /https?:\/\/\S+\/waitlist\b/);
+    await page.goto(new URL(offerLink).pathname);
     await page.getByRole('button', { name: 'Accept and book' }).click();
     await expect(page).toHaveURL(/\/bookings\/[0-9a-f-]{36}$/);
     await expect(page.getByText('Confirmed', { exact: true }).first()).toBeVisible();

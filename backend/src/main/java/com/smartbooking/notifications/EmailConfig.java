@@ -18,7 +18,7 @@ import software.amazon.awssdk.services.sesv2.SesV2Client;
 import software.amazon.awssdk.services.sesv2.SesV2ClientBuilder;
 
 /**
- * Email providers (OUTBOX-05): SMTP for Mailpit locally, SES in AWS — the same business flows
+ * Email providers: SMTP for Mailpit locally, SES in AWS — the same business flows
  * either way. The SMTP client is built here rather than through {@code spring.mail.*}, so the API
  * process never gets a mail sender or a mail health check that could fail its readiness.
  */

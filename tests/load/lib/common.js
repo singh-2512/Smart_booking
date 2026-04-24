@@ -1,4 +1,4 @@
-// Shared helpers for the k6 scenarios (OBS-12). Runs inside the grafana/k6 container on the
+// Shared helpers for the k6 scenarios. Runs inside the grafana/k6 container on the
 // Compose network and enters through the nginx edge, like a browser does.
 import http from 'k6/http';
 import { check, fail } from 'k6';

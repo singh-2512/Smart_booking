@@ -45,7 +45,7 @@ public abstract class IntegrationTest {
 
     protected static final String TEST_PASSWORD = "correct horse battery staple";
 
-    /** Registers, optionally marks the email verified (D-05 gate), and signs in. */
+    /** Registers, optionally marks the email verified (booking requires it), and signs in. */
     protected TestUser user(boolean verified) throws Exception {
         String email = uniqueEmail();
         post("/api/v1/auth/register", java.util.Map.of("email", email, "password", TEST_PASSWORD, "displayName", "Tester"));

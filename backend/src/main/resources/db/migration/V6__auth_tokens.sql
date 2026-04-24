@@ -1,5 +1,5 @@
--- Refresh tokens (AUTH-03/04/11/12), email verification (AUTH-06) and password reset
--- (AUTH-07). Only SHA-256 hashes of tokens are stored; a database leak does not expose
+-- Refresh tokens, email verification and password reset
+--. Only SHA-256 hashes of tokens are stored; a database leak does not expose
 -- usable tokens.
 
 -- A refresh-token family is one sign-in session. Every refresh rotates the token: the old

@@ -14,7 +14,7 @@ import {
 } from '../../components/ui.tsx';
 import { TYPE_LABEL } from './labels.ts';
 
-/** Resource discovery (Part B3 screen 1, UI-02): search, filters, paginated list. */
+/** Resource discovery: search, filters, paginated list. */
 export function ResourcesPage() {
   const [q, setQ] = useState('');
   const [type, setType] = useState<ResourceType | ''>('');

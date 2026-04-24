@@ -37,7 +37,7 @@ import software.amazon.awssdk.services.sqs.SqsClient;
 
 /**
  * Outbox → SQS → notification worker → SMTP (Mailpit), end to end on real infrastructure
- * (OUTBOX-04…08, TEST-10, TEST-31 SQS retry).
+ * (SQS retry).
  */
 class NotificationIntegrationTest extends WorkerIntegrationTest {
 
@@ -140,7 +140,7 @@ class NotificationIntegrationTest extends WorkerIntegrationTest {
         UUID eventId = enqueue(EventTypes.BOOKING_CANCELLED, bookingId, booking(bookingId, userId,
                 "2030-06-05T09:00:00Z", "2030-06-05T10:00:00Z"));
         relay.drain();
-        // The relay crashed after SQS accepted the message and published it again (OUTBOX-03).
+        // The relay crashed after SQS accepted the message and published it again.
         publisher.publish(envelope(eventId, EventTypes.BOOKING_CANCELLED, bookingId,
                 booking(bookingId, userId, "2030-06-05T09:00:00Z", "2030-06-05T10:00:00Z")));
         double duplicatesBefore = processed(EventTypes.BOOKING_CANCELLED, "duplicate");
@@ -157,7 +157,7 @@ class NotificationIntegrationTest extends WorkerIntegrationTest {
         String email = uniqueEmail();
         UUID userId = insertUser(email, false);
         UUID eventId = enqueue(EventTypes.EMAIL_VERIFICATION_REQUESTED, userId, Map.of("userId", userId.toString()));
-        // The event itself names the user only (OUTBOX-08).
+        // The event itself names the user only.
         assertThat(jdbcTemplate.queryForObject("SELECT payload::text FROM outbox_events WHERE id = ?", String.class,
                 eventId)).isEqualTo("{\"userId\": \"" + userId + "\"}");
 

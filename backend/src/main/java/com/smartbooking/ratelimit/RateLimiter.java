@@ -20,7 +20,7 @@ import org.springframework.data.redis.core.script.RedisScript;
 import org.springframework.stereotype.Component;
 
 /**
- * Distributed token-bucket rate limiting in Redis (REDIS-04, REDIS-05, REDIS-08, REDIS-10).
+ * Distributed token-bucket rate limiting in Redis.
  * One Lua script reads, refills, takes a token and writes the bucket atomically, so concurrent
  * requests on several API instances can never overspend a bucket.
  *

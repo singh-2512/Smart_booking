@@ -31,7 +31,7 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Moves committed outbox events to SQS (OUTBOX-02, OUTBOX-03, OUTBOX-07).
+ * Moves committed outbox events to SQS.
  *
  * <ol>
  *   <li><b>Claim.</b> One statement selects due rows — {@code PENDING} and due, or {@code IN_FLIGHT}
@@ -163,7 +163,7 @@ public class OutboxRelay {
         if (event.correlationId() != null) {
             MDC.put(CorrelationIdFilter.MDC_KEY, event.correlationId());
         }
-        // Continues the trace of the request that wrote the event (OBS-04).
+        // Continues the trace of the request that wrote the event.
         Span span = tracing.start("outbox publish " + event.eventType(), Span.Kind.PRODUCER, event.traceContext())
                 .tag("messaging.system", "aws_sqs").tag("outbox.event_id", event.id().toString())
                 .tag("outbox.attempt", Integer.toString(event.attempts()));

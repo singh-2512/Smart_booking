@@ -31,7 +31,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import software.amazon.awssdk.services.sqs.SqsClient;
 
 /**
- * Trace context survives the asynchronous hop (OBS-04): request span → outbox row → producer span
+ * Trace context survives the asynchronous hop: request span → outbox row → producer span
  * → SQS {@code traceparent} attribute → consumer span. Tracing is off in tests by default, so this
  * class turns it on. Boot configures W3C propagation only while tracing export is enabled, so export
  * is enabled here and the OTLP exporter itself switched off: nothing is sent anywhere.

@@ -13,7 +13,7 @@ import org.springframework.validation.annotation.Validated;
  * @param refresh refresh-token lifetime, reuse grace period and cookie settings
  * @param verificationTokenTtl lifetime of an email-verification link
  * @param resetTokenTtl lifetime of a password-reset link
- * @param adminBootstrap optional first administrator, created at API start-up (AUTH-14)
+ * @param adminBootstrap optional first administrator, created at API start-up
  */
 @Validated
 @ConfigurationProperties(prefix = "app.auth")
@@ -34,7 +34,7 @@ public record AuthProperties(
             boolean cookieSecure) {
     }
 
-    /** Both blank = no bootstrap. Never a default password (AUTH-14). */
+    /** Both blank = no bootstrap. Never a default password. */
     public record AdminBootstrap(String email, String password, String displayName) {
 
         public boolean enabled() {

@@ -1,4 +1,4 @@
-# Copy to production.tfvars and fill in (AWS-18). No secrets belong here: database, cache and
+# Copy to production.tfvars and fill in. No secrets belong here: database, cache and
 # origin secrets are generated or managed by AWS; the JWT key is stored in Secrets Manager by hand.
 
 region            = "eu-west-2"
@@ -11,7 +11,7 @@ image_tag         = "0123abc" # git SHA of an image already pushed to the ECR re
 github_repository = "your-org/smart-booking"
 alarm_email       = "ops@example.com"
 
-# Cost/resilience trade-offs (see docs/deployment.md, "Costs"):
+# Cost/resilience trade-offs:
 # nat_gateway_per_az = true
 # db_multi_az        = true
 # cache_replicas     = 1

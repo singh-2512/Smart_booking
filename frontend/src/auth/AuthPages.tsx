@@ -279,7 +279,7 @@ export function ResetPasswordPage() {
   );
 }
 
-/** Shown to signed-in users who have not verified their email yet (D-05). */
+/** Shown to signed-in users who have not verified their email yet. */
 export function VerifyEmailBanner() {
   const { user } = useAuth();
   const [sent, setSent] = useState(false);

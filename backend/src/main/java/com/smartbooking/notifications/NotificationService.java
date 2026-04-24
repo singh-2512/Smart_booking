@@ -26,7 +26,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 
 /**
- * Turns one event into at most one email (OUTBOX-04, OUTBOX-06, OUTBOX-08).
+ * Turns one event into at most one email.
  *
  * <p><b>Deduplication.</b> Inside one transaction: insert the delivery row for
  * {@code (event id, EMAIL)} if it does not exist, then lock it with {@code FOR UPDATE SKIP LOCKED}.

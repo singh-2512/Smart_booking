@@ -12,9 +12,9 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 
 /**
- * Issues access tokens (AUTH-03). Tokens are self-contained and verified without a
+ * Issues access tokens. Tokens are self-contained and verified without a
  * database lookup, which is why they are short-lived: an issued access token cannot be
- * revoked before it expires. Revocable, long-lived sessions are the refresh tokens (AUTH-T002).
+ * revoked before it expires. Revocable, long-lived sessions are the refresh tokens.
  */
 public class JwtTokenService {
 

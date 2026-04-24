@@ -1,8 +1,8 @@
-# GitHub Actions → AWS without long-lived keys (AWS-21, STACK-76, CI-T003).
+# GitHub Actions → AWS without long-lived keys.
 # The trust policy accepts only tokens for this repository's protected deployment environment
 # (sub = repo:<owner>/<repo>:environment:<env>). The role can deploy application releases —
 # images, task-definition revisions, the frontend bundle — but cannot change infrastructure:
-# Terraform is applied by a person, deliberately (AWS-25).
+# Terraform is applied by a person, deliberately.
 
 data "aws_iam_openid_connect_provider" "github" {
   count = var.create_oidc_provider ? 0 : 1

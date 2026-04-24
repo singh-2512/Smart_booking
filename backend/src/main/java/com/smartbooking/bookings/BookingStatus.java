@@ -3,7 +3,7 @@ package com.smartbooking.bookings;
 import java.util.Set;
 
 /**
- * Reservation lifecycle (BOOK-01, BOOK-07). The same transitions are enforced by the
+ * Reservation lifecycle. The same transitions are enforced by the
  * {@code bookings_guard_update} trigger in {@code V4__bookings.sql}.
  *
  * <pre>

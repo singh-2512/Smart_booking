@@ -9,7 +9,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 /**
  * Marks a bean that exists only in the API process ({@code APP_RUNTIME_ROLE=API}): controllers,
- * HTTP filters, the security filter chain, token signing and password hashing (STACK-16, SEC-11).
+ * HTTP filters, the security filter chain, token signing and password hashing.
  * The worker process never creates these beans, so it needs no JWT signing key.
  */
 @Documented

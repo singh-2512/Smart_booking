@@ -43,7 +43,7 @@ spring:
 server:
   port: ${SERVER_PORT:8080}
   shutdown: graceful
-  # Oversized request lines/headers are rejected by Tomcat with 400 before Spring runs (SEC-08).
+  # Oversized request lines/headers are rejected by Tomcat with 400 before Spring runs.
   max-http-request-header-size: 16KB
 
 management:
@@ -51,7 +51,7 @@ management:
     port: ${MANAGEMENT_PORT:8081}
   metrics:
     distribution:
-      # Histogram buckets, so dashboards and alarms use p50/p95/p99 instead of max (OBS-03).
+      # Histogram buckets, so dashboards and alarms use p50/p95/p99 instead of max.
       percentiles-histogram:
         http.server.requests: true
         outbox.publish.delay: true
@@ -77,7 +77,7 @@ management:
   observations:
     enable:
       # One span per scheduler tick (relay every 0.5 s) would bury the useful traces; the jobs create
-      # their own producer/consumer spans for each event instead (OBS-04).
+      # their own producer/consumer spans for each event instead.
       tasks.scheduled.execution: false
   tracing:
     sampling:
@@ -135,7 +135,7 @@ app:
   rate-limits:
     enabled: ${RATE_LIMITS_ENABLED:true}
     # capacity requests at once, refilled evenly over period. LOCAL_FALLBACK: per-instance bucket at
-    # half capacity while Redis is down; ALLOW: no limit while Redis is down (REDIS-10).
+    # half capacity while Redis is down; ALLOW: no limit while Redis is down.
     rules:
       login-ip: { capacity: 20, period: PT1M, on-redis-failure: LOCAL_FALLBACK }
       login-account: { capacity: 10, period: PT15M, on-redis-failure: LOCAL_FALLBACK }
@@ -158,7 +158,7 @@ app:
     sqs-endpoint: ${SQS_ENDPOINT:}
     notification-queue: ${NOTIFICATION_QUEUE:smart-booking-notifications}
   media:
-    # Resource photographs (RES-12): stored under media/ in this bucket and served by the edge at
+    # Resource photographs: stored under media/ in this bucket and served by the edge at
     # /media/… (nginx → S3Mock locally, CloudFront → S3 in AWS). Endpoint override only for S3Mock.
     bucket: ${MEDIA_BUCKET:smart-booking-assets}
     s3-endpoint: ${S3_ENDPOINT:}

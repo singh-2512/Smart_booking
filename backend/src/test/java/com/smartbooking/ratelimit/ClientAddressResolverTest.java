@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.util.unit.DataSize;
 
-/** Forwarding headers are believed only from our own hops (REDIS-07). */
+/** Forwarding headers are believed only from our own hops. */
 class ClientAddressResolverTest {
 
     private static final String SECRET = "origin-secret-from-terraform";

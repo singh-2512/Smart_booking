@@ -6,7 +6,7 @@ import { AuthContext, type AuthState, type AuthStatus } from './context.ts';
 
 /**
  * Session state for the SPA. On start-up it asks the server for a new access token using the
- * HttpOnly refresh cookie (AUTH-11): a returning user is signed in without the app ever having
+ * HttpOnly refresh cookie: a returning user is signed in without the app ever having
  * stored a token. The access token is refreshed a minute before it expires.
  */
 export function AuthProvider({ children }: { children: ReactNode }) {

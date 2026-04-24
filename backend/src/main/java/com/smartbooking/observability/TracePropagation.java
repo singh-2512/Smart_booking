@@ -8,7 +8,7 @@ import java.util.Map;
 import org.springframework.stereotype.Component;
 
 /**
- * Carries W3C trace context across the asynchronous hop (OBS-04): the API request's
+ * Carries W3C trace context across the asynchronous hop: the API request's
  * {@code traceparent} is stored with the outbox row, the relay's producer span continues that trace
  * and sends its own {@code traceparent} as an SQS message attribute, and the notification worker's
  * consumer span continues from there. One trace therefore shows request → publish → email.

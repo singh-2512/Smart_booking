@@ -15,9 +15,9 @@ import type {
 import { customer, mockApi, renderApp, token } from './render.tsx';
 
 /**
- * Automated accessibility checks (TEST-21) on every main page, rendered through the real router
+ * Automated accessibility checks on every main page, rendered through the real router
  * with realistic data. Colour contrast is excluded because jsdom does no layout or painting; it
- * is covered by the design tokens (Part B2) and the Playwright + axe run in a real browser.
+ * is covered by the design tokens and the Playwright + axe run in a real browser.
  */
 
 const RESOURCE_ID = '00000000-0000-7000-8000-000000000004';

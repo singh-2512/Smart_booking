@@ -26,7 +26,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-/** The worker process loads the business core but no API surface and no token keys (STACK-T002). */
+/** The worker process loads the business core but no API surface and no token keys. */
 class WorkerRoleIntegrationTest extends WorkerIntegrationTest {
 
     private final HttpClient http = HttpClient.newHttpClient();

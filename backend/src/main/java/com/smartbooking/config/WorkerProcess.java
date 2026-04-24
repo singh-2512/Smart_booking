@@ -9,7 +9,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 /**
  * Marks a bean that exists only in the worker process ({@code APP_RUNTIME_ROLE=WORKER}): the
- * outbox relay, the notification consumer and scheduled expiry jobs (STACK-16). The API process
+ * outbox relay, the notification consumer and scheduled expiry jobs. The API process
  * never runs these jobs, so scaling the API never multiplies background work.
  */
 @Documented

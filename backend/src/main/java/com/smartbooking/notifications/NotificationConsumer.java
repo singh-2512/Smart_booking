@@ -33,7 +33,7 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Reads the notification queue and hands each event to {@link NotificationService} (OUTBOX-04, OUTBOX-06).
+ * Reads the notification queue and hands each event to {@link NotificationService}.
  *
  * <p>A message is deleted only once its outcome is final (sent, skipped or a duplicate). Otherwise
  * it is left on the queue with a growing visibility delay (30 s, 60 s, 120 s, …); after the queue's

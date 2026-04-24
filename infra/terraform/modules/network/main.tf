@@ -1,4 +1,4 @@
-# VPC with three tiers across two availability zones (AWS-01, STACK-72):
+# VPC with three tiers across two availability zones:
 #   public  — ALB and NAT gateway(s) only
 #   app     — ECS tasks (no public IPs; outbound through NAT)
 #   data    — RDS and ElastiCache (no route to the internet at all)

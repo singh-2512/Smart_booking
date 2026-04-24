@@ -9,7 +9,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
- * AUDIT-08: credentials never reach the append-only audit table. The key check runs before any
+ * Credentials never reach the append-only audit table. The key check runs before any
  * SQL, so no database (and no JdbcTemplate) is needed to prove it.
  */
 class AuditLogTest {

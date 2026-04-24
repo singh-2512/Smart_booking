@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { ADMIN, HARBOUR, signIn } from './support.ts';
 
 /**
- * Accessibility in a real browser (TEST-21), including colour contrast, which the jsdom suite in the
+ * Accessibility in a real browser, including colour contrast, which the jsdom suite in the
  * frontend cannot check. Runs at desktop and phone size (projects in playwright.config.ts).
  */
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -17,7 +17,7 @@ async function expectNoViolations(page: Page) {
 }
 
 /**
- * The same pages also prove the Content Security Policy (SEC-14) fits the app: any blocked script,
+ * The same pages also prove the Content Security Policy fits the app: any blocked script,
  * style, image or connection fires `securitypolicyviolation`, collected here and expected to be none.
  */
 let violations: string[] = [];

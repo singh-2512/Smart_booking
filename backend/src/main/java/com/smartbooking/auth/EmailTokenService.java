@@ -13,11 +13,11 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Single-use email tokens for verification (AUTH-06) and password reset (AUTH-07).
+ * Single-use email tokens for verification and password reset.
  *
  * <p>{@link #issue} is called by the notification worker at the moment it sends the email,
  * so the raw token exists only in that process and in the message — never in the outbox, the
- * queue or the logs (OUTBOX-08). {@link #consume} atomically marks a token used: a token works
+ * queue or the logs. {@link #consume} atomically marks a token used: a token works
  * once, before its expiry.
  */
 @Service

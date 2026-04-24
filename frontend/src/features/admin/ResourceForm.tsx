@@ -5,7 +5,7 @@ import { Button, Field, ProblemAlert, Select, TableScroll } from '../../componen
 import { TYPE_LABEL } from '../resources/labels.ts';
 
 /**
- * Create/edit form for a resource (UI-09): details, booking policy and weekly hours. The
+ * Create/edit form for a resource: details, booking policy and weekly hours. The
  * server validates every rule (grid alignment, overlaps, time zone) and reports field errors.
  */
 export function ResourceForm({

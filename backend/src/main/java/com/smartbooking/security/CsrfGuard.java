@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * CSRF defence for the two endpoints that authenticate with the refresh <em>cookie</em>
- * ({@code /auth/refresh}, {@code /auth/logout}) rather than a bearer token (AUTH-11, SEC-03).
+ * ({@code /auth/refresh}, {@code /auth/logout}) rather than a bearer token.
  * Three independent layers:
  * <ol>
  *   <li>the cookie is {@code SameSite=Strict}, so browsers do not send it on cross-site requests;</li>

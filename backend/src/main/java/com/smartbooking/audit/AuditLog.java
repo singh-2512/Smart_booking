@@ -13,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Writes durable audit events (AUDIT-01…08) in the caller's transaction: an audit row exists
+ * Writes durable audit events in the caller's transaction: an audit row exists
  * if and only if the change it describes committed. {@code MANDATORY} makes calling it outside
  * a transaction a programming error instead of a silently separate commit.
  *

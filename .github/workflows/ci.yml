@@ -1,9 +1,9 @@
-# Continuous integration for every push and pull request (CI-01…10, CI-13…15).
+# Continuous integration for every push and pull request.
 #
-# Hardening (CI-15): third-party actions are pinned to full commit SHAs (tag in the trailing
+# Hardening: third-party actions are pinned to full commit SHAs (tag in the trailing
 # comment); scanners and tools run as version-pinned container images instead of extra actions;
 # the token is read-only and no secrets are used, so pull requests from forks are safe.
-# Each stage is its own job, so a failure names the stage that failed (CI-13).
+# Each stage is its own job, so a failure names the stage that failed.
 name: CI
 
 on:
@@ -78,7 +78,7 @@ jobs:
         run: npm run build
 
   migrations:
-    name: Database migrations — empty database, re-run, validate (CI-06)
+    name: Database migrations — empty database, re-run, validate
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     services:
@@ -107,7 +107,7 @@ jobs:
           fly info
 
   images:
-    name: Container images — build and vulnerability scan (CI-07, CI-08)
+    name: Container images — build and vulnerability scan
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -129,7 +129,7 @@ jobs:
             --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --skip-dirs /src/node_modules /src
 
   secrets:
-    name: Secret scan — full history (CI-09)
+    name: Secret scan — full history
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -140,7 +140,7 @@ jobs:
         run: docker run --rm -v "$PWD:/repo" "$GITLEAKS_IMAGE" git /repo --redact --no-banner
 
   terraform:
-    name: Terraform — fmt, validate, misconfiguration scan (CI-10)
+    name: Terraform — fmt, validate, misconfiguration scan
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -159,7 +159,7 @@ jobs:
             --severity HIGH,CRITICAL --exit-code 1 /src
 
   e2e:
-    name: End-to-end — Playwright + axe against the Compose stack (CI-05)
+    name: End-to-end — Playwright + axe against the Compose stack
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:

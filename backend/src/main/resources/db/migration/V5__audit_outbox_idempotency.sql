@@ -1,5 +1,5 @@
--- Audit trail (AUDIT-01..08), transactional outbox (OUTBOX-01..03) and idempotency
--- records (IDEM-01..09). All three are written in the same transaction as the business
+-- Audit trail, transactional outbox and idempotency
+-- records. All three are written in the same transaction as the business
 -- change they belong to.
 
 -- ---------------------------------------------------------------------------------------
@@ -38,7 +38,7 @@ CREATE TRIGGER audit_events_append_only
 
 -- ---------------------------------------------------------------------------------------
 -- Transactional outbox. A row is inserted in the business transaction; the relay
--- (worker, OUTBOX-T002) claims due rows with a lease, publishes to SQS and marks them.
+-- (worker) claims due rows with a lease, publishes to SQS and marks them.
 --   PENDING --claim--> IN_FLIGHT --published--> PUBLISHED
 --                         |  \--error--> PENDING (attempts+1, available_at = backoff)
 --                         |  \--too many attempts--> FAILED

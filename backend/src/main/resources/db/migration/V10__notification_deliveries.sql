@@ -1,7 +1,7 @@
 -- ---------------------------------------------------------------------------------------
--- Notification deliveries (OUTBOX-04, OUTBOX-06, DB-01). One row per (outbox event, channel):
+-- Notification deliveries. One row per (outbox event, channel):
 -- the unique constraint is the consumer's deduplication key, because SQS delivers at least
--- once and the relay may publish an event twice (OUTBOX-03).
+-- once and the relay may publish an event twice.
 --
 -- The consumer locks the row (FOR UPDATE SKIP LOCKED) for the duration of the send, so two
 -- copies of one event received at the same time cannot both send. SENT and SKIPPED are final;

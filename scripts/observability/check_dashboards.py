@@ -1,4 +1,4 @@
-"""Checks every Grafana panel query and alert rule against a live Prometheus (OBS-03).
+"""Checks every Grafana panel query and alert rule against a live Prometheus.
 
 For each PromQL expression: the query must succeed, and every metric it names must exist in
 Prometheus. A missing metric is reported per panel, so a typo or a renamed meter cannot hide

@@ -35,7 +35,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Waitlist (WAIT-01…12) with atomic promotion (D-04).
+ * Waitlist with atomic promotion.
  *
  * <p>{@link #onSlotReleased} runs inside every transaction that frees capacity — a cancellation,
  * a hold or offer expiring, an offer being declined — after the booking's new status has been
@@ -93,7 +93,7 @@ public class WaitlistService implements SlotReleaseListener {
 
     /**
      * Joins the waitlist for an interval that is bookable by the resource's rules but currently
-     * taken (WAIT-01). A free interval is refused (409 {@code slot-available}): book it instead.
+     * taken. A free interval is refused (409 {@code slot-available}): book it instead.
      */
     public EntryResponse join(UUID userId, JoinRequest request) {
         try {
@@ -188,7 +188,7 @@ public class WaitlistService implements SlotReleaseListener {
         });
     }
 
-    /** Expires waiting entries whose interval has started (worker, BOOK-T005). Returns how many. */
+    /** Expires waiting entries whose interval has started (worker). Returns how many. */
     public int expireLapsedEntries(int limit) {
         Integer expired = transactions.execute(status -> {
             Instant now = clock.instant();
@@ -204,7 +204,7 @@ public class WaitlistService implements SlotReleaseListener {
         return expired == null ? 0 : expired;
     }
 
-    // ------------------------------------------------------------------ promotion (D-04)
+    // ------------------------------------------------------------------ promotion
 
     @Override
     public void onSlotReleased(Booking released, Instant now) {
@@ -228,7 +228,7 @@ public class WaitlistService implements SlotReleaseListener {
 
     /**
      * Offers {@code [from, to)} to waiting entries, oldest first. An entry is offered only its
-     * own exact interval and only if nothing active overlaps it any more (WAIT-11); entries whose
+     * own exact interval and only if nothing active overlaps it any more; entries whose
      * interval has started, or that the resource rules no longer allow, are expired.
      */
     void promote(UUID resourceId, Instant from, Instant to, Instant now) {

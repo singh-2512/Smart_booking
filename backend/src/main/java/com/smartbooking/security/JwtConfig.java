@@ -77,7 +77,7 @@ public class JwtConfig {
 
     /**
      * Delegating encoder: hashes are stored as {@code {bcrypt}...}, so the algorithm can
-     * be upgraded later and old hashes still verify (AUTH-05).
+     * be upgraded later and old hashes still verify.
      */
     @Bean
     PasswordEncoder passwordEncoder() {

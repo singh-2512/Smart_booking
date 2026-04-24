@@ -8,7 +8,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
 /**
- * Outbox relay settings under {@code app.outbox} (OUTBOX-02, OUTBOX-07).
+ * Outbox relay settings under {@code app.outbox}.
  *
  * @param pollInterval pause between polls when the outbox is drained
  * @param batchSize rows claimed per statement

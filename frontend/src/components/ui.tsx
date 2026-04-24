@@ -211,7 +211,7 @@ export function TableScroll({ label, children }: { label: string; children: Reac
 
 // ------------------------------------------------------------------ status badges
 
-/** Status is always conveyed by text as well as colour (Part B2, WCAG 1.4.1). */
+/** Status is always conveyed by text as well as colour (WCAG 1.4.1). */
 export function StatusBadge({ status }: { status: BookingStatus | WaitlistStatus | SlotStatus }) {
   const label =
     (BOOKING_LABEL as Record<string, string>)[status] ??

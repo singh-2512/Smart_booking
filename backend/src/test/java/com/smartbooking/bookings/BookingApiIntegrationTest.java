@@ -105,7 +105,7 @@ class BookingApiIntegrationTest extends IntegrationTest {
     }
 
     /**
-     * IDEM-08: the client gives up before the response arrives (timeout, dropped connection) and
+     * The client gives up before the response arrives (timeout, dropped connection) and
      * retries. The first request is written on a raw socket that is closed without reading, so the
      * server completes it with nobody listening; the retry must return that hold, not create another.
      */

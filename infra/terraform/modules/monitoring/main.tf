@@ -1,4 +1,4 @@
-# CloudWatch alarms and dashboard (AWS-14, OBS-07). Built on AWS-native metrics (ALB, ECS, SQS,
+# CloudWatch alarms and dashboard. Built on AWS-native metrics (ALB, ECS, SQS,
 # RDS, ElastiCache), so they work even if application telemetry is down. They mirror the local
 # Prometheus rules in infra/observability/prometheus/alerts.yml. Notifications go to one SNS topic.
 

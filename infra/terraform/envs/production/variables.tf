@@ -1,4 +1,4 @@
-# What you must provide (AWS-23): a domain in a Route 53 hosted zone (app, origin and mail names
+# What you must provide: a domain in a Route 53 hosted zone (app, origin and mail names
 # under it), the GitHub repository, and an image tag. Everything else has a cost-conscious default.
 
 variable "environment" {

@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** The signed-in user's own account (AUTH-09). Identity comes only from the verified token. */
+/** The signed-in user's own account. Identity comes only from the verified token. */
 @ApiProcess
 @RestController
 @RequestMapping("/api/v1/users/me")

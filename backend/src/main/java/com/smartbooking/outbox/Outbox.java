@@ -14,12 +14,12 @@ import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Transactional outbox writer (OUTBOX-01). An event row is inserted in the same transaction
+ * Transactional outbox writer. An event row is inserted in the same transaction
  * as the business change, so either both commit or neither does — no event is lost because a
  * broker call failed after the commit, and no event is sent for a change that rolled back.
- * Publication to SQS happens later and at least once (relay, OUTBOX-T002).
+ * Publication to SQS happens later and at least once (relay).
  *
- * <p>Payloads carry identifiers and non-sensitive fields only (OUTBOX-08).
+ * <p>Payloads carry identifiers and non-sensitive fields only.
  */
 @Component
 public class Outbox {

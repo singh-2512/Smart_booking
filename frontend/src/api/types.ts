@@ -58,7 +58,7 @@ export interface ResourceSummary {
   timezone: string;
   slotMinutes: number;
   active: boolean;
-  /** Same-origin path under /media/, or null when the resource has no photograph (RES-12). */
+  /** Same-origin path under /media/, or null when the resource has no photograph. */
   photoUrl: string | null;
 }
 

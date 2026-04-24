@@ -11,7 +11,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UuidGenerator;
 
 /**
- * A closure of one resource during {@code [startsAt, endsAt)} (RES-09). Stored as instants,
+ * A closure of one resource during {@code [startsAt, endsAt)}. Stored as instants,
  * so a closure is unambiguous across daylight-saving changes. Kept as its own entity
  * (referencing the resource by id) because blackouts are managed and queried separately
  * and a resource may accumulate many of them.

@@ -1,5 +1,4 @@
--- Reservations and the database-enforced no-overlap guarantee (CONC-01, CONC-02, BOOK-01,
--- BOOK-05, BOOK-06, BOOK-07). Intervals are half-open [start_at, end_at): 14:00-15:00 and
+-- Reservations and the database-enforced no-overlap guarantee. Intervals are half-open [start_at, end_at): 14:00-15:00 and
 -- 15:00-16:00 do not overlap.
 
 CREATE TABLE bookings (
@@ -43,7 +42,7 @@ CREATE INDEX bookings_due_holds_idx ON bookings (hold_expires_at) WHERE status =
 -- Administrator oversight and availability reads per resource and time.
 CREATE INDEX bookings_resource_start_idx ON bookings (resource_id, start_at);
 
--- Lifecycle guard (BOOK-07). The service layer enforces the same rules; this trigger makes
+-- Lifecycle guard. The service layer enforces the same rules; this trigger makes
 -- them hold for every writer, including scripts and future code paths.
 --   HELD      -> CONFIRMED | CANCELLED | EXPIRED
 --   CONFIRMED -> CANCELLED

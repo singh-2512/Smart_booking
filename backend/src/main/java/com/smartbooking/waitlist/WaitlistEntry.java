@@ -17,7 +17,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.annotations.UuidGenerator;
 
-/** One user waiting for one exact interval of one resource (WAIT-01…12). Table: V8. */
+/** One user waiting for one exact interval of one resource. Table: V8. */
 @Entity
 @Table(name = "waitlist_entries")
 public class WaitlistEntry {

@@ -25,7 +25,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-/** Background expiry of holds, offers and lapsed waitlist entries (BOOK-04, WAIT-08, TEST-13). */
+/** Background expiry of holds, offers and lapsed waitlist entries. */
 class ExpiryJobIntegrationTest extends WorkerIntegrationTest {
 
     @Autowired

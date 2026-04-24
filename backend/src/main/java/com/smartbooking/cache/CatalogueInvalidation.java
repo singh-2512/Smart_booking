@@ -7,7 +7,7 @@ import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 /**
- * Invalidates the catalogue cache only after an admin change has committed (REDIS-03). Invalidating
+ * Invalidates the catalogue cache only after an admin change has committed. Invalidating
  * inside the transaction would let a concurrent reader cache the old row again before the commit;
  * after a rollback nothing is invalidated because nothing changed.
  */

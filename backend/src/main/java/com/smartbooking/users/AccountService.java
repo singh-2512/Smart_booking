@@ -14,7 +14,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** The signed-in user's own account: profile, password and sessions (AUTH-09). */
+/** The signed-in user's own account: profile, password and sessions. */
 @ApiProcess
 @Service
 public class AccountService {

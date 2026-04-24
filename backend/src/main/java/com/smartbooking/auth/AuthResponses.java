@@ -8,7 +8,7 @@ public final class AuthResponses {
     private AuthResponses() {
     }
 
-    /** Same body for new and already-registered emails, so the response reveals nothing (SEC-17). */
+    /** Same body for new and already-registered emails, so the response reveals nothing. */
     public record RegistrationAccepted(String message) {
         static final RegistrationAccepted INSTANCE = new RegistrationAccepted(
                 "If this email address can be registered, the account is ready. Sign in to continue; "

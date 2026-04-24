@@ -1,11 +1,11 @@
-# Manual production deployment (CI-11, CI-12, AWS-21). Never runs on push.
+# Manual production deployment. Never runs on push.
 #
 # Gate: the `production` GitHub environment (add required reviewers and restrict it to `main`).
 # AWS access: OIDC — the job's token is exchanged for the deploy role created by
 # infra/terraform/modules/github-oidc, whose trust policy accepts only this repository's
 # `production` environment. There are no AWS keys in GitHub.
 # Scope: application releases only (image, task definitions, frontend bundle); Terraform changes
-# are applied by an operator (docs/deployment.md).
+# are applied by an operator (see "Deploying to AWS" in the README).
 name: Deploy
 
 on:

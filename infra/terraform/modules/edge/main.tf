@@ -1,4 +1,4 @@
-# Public entry point (D-02, AWS-02/03/04/09/22): CloudFront is the only thing on the internet.
+# Public entry point: CloudFront is the only thing on the internet.
 #   /*       → private S3 bucket via Origin Access Control; SPA fallback by a CloudFront Function
 #              on this behaviour only, so API errors are never rewritten into index.html
 #   /api/*   → ALB over HTTPS, no caching, viewer headers/cookies/query forwarded
@@ -25,7 +25,7 @@ locals {
   origin_header = "X-Origin-Verify"
 }
 
-# ---------------------------------------------------------------- certificates (AWS-03)
+# ---------------------------------------------------------------- certificates
 resource "aws_acm_certificate" "cloudfront" {
   provider          = aws.us_east_1 # CloudFront only uses certificates from us-east-1
   domain_name       = var.app_domain
@@ -71,7 +71,7 @@ resource "aws_acm_certificate_validation" "origin" {
   validation_record_fqdns = [for k, r in aws_route53_record.validation : r.fqdn if startswith(k, "origin-")]
 }
 
-# ---------------------------------------------------------------- origin secret (AWS-02)
+# ---------------------------------------------------------------- origin secret
 resource "random_password" "origin" {
   for_each = var.origin_secret_generations
   length   = 48
@@ -92,7 +92,7 @@ resource "aws_secretsmanager_secret_version" "origin" {
   secret_string = random_password.origin[var.origin_secret_active].result
 }
 
-# ---------------------------------------------------------------- frontend bucket (AWS-09)
+# ---------------------------------------------------------------- frontend bucket
 resource "aws_s3_bucket" "frontend" {
   bucket        = "${var.name}-frontend-${var.account_id}"
   force_destroy = true # build output only; re-deployable from CI at any time
@@ -187,7 +187,7 @@ resource "aws_s3_bucket_policy" "frontend" {
   policy = data.aws_iam_policy_document.frontend.json
 }
 
-# ---------------------------------------------------------------- media bucket (RES-12)
+# ---------------------------------------------------------------- media bucket
 # Resource photographs, written by the API task role (modules/app) under media/resources/ and read
 # only by this distribution through OAC at /media/*. Keys are never reused, so objects are
 # immutable and versioning would only keep deleted photos; the API deletes replaced ones.
@@ -273,7 +273,7 @@ resource "aws_s3_bucket_policy" "media" {
 }
 
 # ---------------------------------------------------------------- ALB
-# Public by design (D-02, AWS-02): CloudFront needs a reachable origin. The security group admits
+# Public by design: CloudFront needs a reachable origin. The security group admits
 # only CloudFront's origin-facing prefix list, and the listener forwards only requests carrying the
 # secret origin header.
 #trivy:ignore:AVD-AWS-0053
@@ -346,7 +346,7 @@ resource "aws_lb_listener_rule" "from_cloudfront" {
   }
 }
 
-# ---------------------------------------------------------------- CloudFront (AWS-04)
+# ---------------------------------------------------------------- CloudFront
 data "aws_cloudfront_cache_policy" "optimized" {
   name = "Managed-CachingOptimized"
 }
@@ -363,7 +363,7 @@ data "aws_cloudfront_origin_request_policy" "all_viewer_except_host" {
 }
 
 # The managed SecurityHeadersPolicy has no Content-Security-Policy, so the distribution uses its own
-# (SEC-14). override = true: CloudFront's value wins over whatever the origin sent, so the SPA, the
+#. override = true: CloudFront's value wins over whatever the origin sent, so the SPA, the
 # media files and /api/* all carry exactly one copy of each header.
 resource "aws_cloudfront_response_headers_policy" "security" {
   name    = "${var.name}-security-headers"
@@ -411,7 +411,7 @@ resource "aws_cloudfront_function" "spa_fallback" {
 }
 
 # WAF is optional (waf_web_acl_arn): a web ACL is a standing monthly cost, so enabling it is the
-# operator's decision; it is recommended for production (docs/deployment.md).
+# operator's decision; it is recommended for production.
 #trivy:ignore:AVD-AWS-0011
 resource "aws_cloudfront_distribution" "this" {
   enabled             = true
@@ -479,7 +479,7 @@ resource "aws_cloudfront_distribution" "this" {
     response_headers_policy_id = aws_cloudfront_response_headers_policy.security.id
   }
 
-  # Photographs (RES-12): the path is passed unchanged, so /media/x is object media/x. Read-only,
+  # Photographs: the path is passed unchanged, so /media/x is object media/x. Read-only,
   # cached at the edge; no cookies or query strings reach S3.
   ordered_cache_behavior {
     path_pattern               = "/media/*"

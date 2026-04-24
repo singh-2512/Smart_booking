@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * Turns a resource's weekly wall-clock opening hours into absolute instants for one local
- * date (RES-08, RES-14). This is the single place where local time meets the instant
+ * date. This is the single place where local time meets the instant
  * timeline, so every daylight-saving rule is decided here, by {@code java.time}:
  *
  * <ul>

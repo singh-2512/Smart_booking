@@ -31,7 +31,7 @@ import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.type.SqlTypes;
 
 /**
- * A bookable resource with its policy and weekly operating hours (RES-01..12). Tables:
+ * A bookable resource with its policy and weekly operating hours. Tables:
  * {@code V3__resources.sql}. All invariants are checked here with field-level messages and
  * again by database constraints.
  */

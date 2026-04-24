@@ -24,7 +24,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
- * Translates exceptions from controllers into Problem Details (API-03, API-05). Every
+ * Translates exceptions from controllers into Problem Details. Every
  * response uses a {@link ProblemType}; unexpected exceptions become a generic 500 and
  * never reveal stack traces, SQL or exception messages to the client.
  */

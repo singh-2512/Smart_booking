@@ -1,5 +1,5 @@
 /*
- * Design tokens (Part B2): warm off-white canvas, white surfaces, deep navy text,
+ * Design tokens: warm off-white canvas, white surfaces, deep navy text,
  * restrained teal accent, thin borders, modest radii. Slot-state colours are paired
  * with text labels/patterns in components so state is never conveyed by colour alone.
  */
@@ -30,7 +30,7 @@
   --color-success: #146c43;
   --color-success-subtle: #e3f4ea;
 
-  /* Slot states (A3.G / Part B2) */
+  /* Slot states (available, held, booked, closed) */
   --slot-available-bg: #e2f1ef;
   --slot-available-fg: #0b5e58;
   --slot-held-bg: #fdf3dc;

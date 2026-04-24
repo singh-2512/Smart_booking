@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Administrator booking oversight and the audit log (UI-10, AUDIT-05). Admin role only. */
+/** Administrator booking oversight and the audit log. Admin role only. */
 @ApiProcess
 @RestController
 @RequestMapping("/api/v1/admin")

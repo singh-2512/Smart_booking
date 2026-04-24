@@ -17,11 +17,11 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Catalogue search (RES-13). Filters compose into one parameterised SQL statement (SEC-09):
+ * Catalogue search. Filters compose into one parameterised SQL statement:
  * values are always bind parameters, and the ORDER BY column comes from a fixed allow-list,
  * never from client text. Amenity filters use array containment ({@code amenities @> ...}),
  * served by the GIN index; free-text search uses {@code ILIKE} on one concatenated expression,
- * served by the trigram index {@code resources_search_trgm_idx} (V9; see docs/query-plans.md).
+ * served by the trigram index {@code resources_search_trgm_idx} (V9; chosen from measured EXPLAIN ANALYZE plans).
  */
 @Component
 public class ResourceSearch {

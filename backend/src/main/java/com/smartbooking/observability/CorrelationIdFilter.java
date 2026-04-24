@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * Gives every request a correlation id (API-05): reused from {@code X-Request-Id} when the
+ * Gives every request a correlation id: reused from {@code X-Request-Id} when the
  * caller (or an upstream proxy) sends a well-formed one, generated otherwise. The id is
  * placed in the logging MDC for the whole request, returned in the response header and
  * added to every Problem Details body, so a user-reported error can be found in the logs.

@@ -79,7 +79,7 @@ variable "queue_arn" {
 }
 
 variable "media_bucket" {
-  description = "Bucket for resource photographs (RES-12); the API writes media/resources/*."
+  description = "Bucket for resource photographs; the API writes media/resources/*."
   type        = string
 }
 

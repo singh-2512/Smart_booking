@@ -155,7 +155,7 @@ services:
       api:
         condition: service_healthy
 
-  # Trace store and UI (OBS-04): http://localhost:16686. In-memory storage — traces are lost on
+  # Trace store and UI: http://localhost:16686. In-memory storage — traces are lost on
   # restart, which is fine for local debugging; AWS uses X-Ray/CloudWatch through ADOT.
   jaeger:
     image: jaegertracing/jaeger:2.22.0

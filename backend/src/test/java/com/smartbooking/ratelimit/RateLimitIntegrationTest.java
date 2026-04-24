@@ -24,7 +24,7 @@ import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactor
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.test.context.TestPropertySource;
 
-/** Distributed rate limiting on real Redis (REDIS-04…06, REDIS-08, REDIS-10). Small limits, own context. */
+/** Distributed rate limiting on real Redis. Small limits, own context. */
 @TestPropertySource(properties = {
         "app.rate-limits.enabled=true",
         "app.rate-limits.rules.login-ip.capacity=3",

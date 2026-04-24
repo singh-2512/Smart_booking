@@ -10,7 +10,7 @@ import software.amazon.awssdk.services.sqs.SqsClient;
 import software.amazon.awssdk.services.sqs.model.MessageAttributeValue;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Publishes outbox events to the notification queue (OUTBOX-02 step 2). */
+/** Publishes outbox events to the notification queue. */
 @Component
 @WorkerProcess
 public class SqsEventPublisher implements EventPublisher {
@@ -37,7 +37,7 @@ public class SqsEventPublisher implements EventPublisher {
         if (event.correlationId() != null) {
             attributes.put(CORRELATION_ID_ATTRIBUTE, text(event.correlationId()));
         }
-        String traceparent = tracing.currentTraceparent(); // the relay's producer span (OBS-04)
+        String traceparent = tracing.currentTraceparent(); // the relay's producer span
         if (traceparent != null) {
             attributes.put(TracePropagation.TRACEPARENT, text(traceparent));
         }

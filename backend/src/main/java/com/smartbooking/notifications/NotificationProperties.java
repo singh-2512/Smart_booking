@@ -10,7 +10,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
 /**
- * Notification worker settings under {@code app.notifications} (OUTBOX-04…06).
+ * Notification worker settings under {@code app.notifications}.
  *
  * @param provider {@code SMTP} (Mailpit locally) or {@code SES} (AWS)
  * @param from sender address; in AWS a verified SES identity

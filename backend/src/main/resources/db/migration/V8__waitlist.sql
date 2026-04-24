@@ -1,4 +1,4 @@
--- Waitlist (WAIT-01…12, decision D-04). An entry waits for one exact interval of one
+-- Waitlist. An entry waits for one exact interval of one
 -- resource. When that interval becomes entirely free, the transaction that freed it creates
 -- an offer: a HELD booking in the waiter's name (protected by the exclusion constraint like
 -- any hold) that expires after the resource's waitlist offer duration.
@@ -30,7 +30,7 @@ CREATE TABLE waitlist_entries (
      OR (status IN ('EXPIRED', 'CANCELLED')))
 );
 
--- One active entry per user, resource and exact interval (WAIT-01).
+-- One active entry per user, resource and exact interval.
 CREATE UNIQUE INDEX waitlist_one_active_entry_idx
     ON waitlist_entries (user_id, resource_id, start_at, end_at) WHERE status IN ('WAITING', 'OFFERED');
 -- FIFO scan of waiters whose interval overlaps a freed one.

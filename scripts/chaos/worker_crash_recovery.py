@@ -1,4 +1,4 @@
-"""Worker crash and recovery check against the running Compose stack (TEST-T001, TEST-31).
+"""Worker crash and recovery check against the running Compose stack.
 
 Kills the worker container with SIGKILL while the outbox relay is draining a backlog, restarts
 it, and then checks the database directly:

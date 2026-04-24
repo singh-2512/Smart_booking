@@ -1,4 +1,4 @@
--- Replaces the three per-column trigram indexes from V7 (RES-15). Measured with
+-- Replaces the three per-column trigram indexes from V7. Measured with
 -- scripts/query-plans/query-plans.sql on 50 000 resources: PostgreSQL did not combine them
 -- with a BitmapOr for `name ILIKE x OR location ILIKE x OR description ILIKE x` and fell back
 -- to a full scan (~130 ms), even with seq scans disabled. One trigram index on the exact

@@ -1,10 +1,10 @@
-# PostgreSQL (AWS-07) and Valkey (AWS-08) in the data subnets, encrypted, backed up, protected
-# from accidental deletion (AWS-16).
+# PostgreSQL and Valkey in the data subnets, encrypted, backed up, protected
+# from accidental deletion.
 #
 # RDS manages the master password itself in Secrets Manager (manage_master_user_password): it
 # never appears in variables or state. The Valkey auth token must be known to Terraform to create
 # the replication group, so it is generated here and is therefore in state — one reason the state
-# bucket is private and encrypted (AWS-20).
+# bucket is private and encrypted.
 
 resource "aws_db_subnet_group" "this" {
   name       = "${var.name}-db"
@@ -61,7 +61,7 @@ resource "aws_db_instance" "this" {
   iam_database_authentication_enabled = true
 }
 
-# ---------------------------------------------------------------- Valkey (Redis OSS-compatible; ADR in docs/decisions)
+# ---------------------------------------------------------------- Valkey (Redis OSS-compatible; open licence, lower node price)
 resource "random_password" "redis_auth" {
   length  = 48
   special = false # ElastiCache auth tokens allow only a subset of special characters

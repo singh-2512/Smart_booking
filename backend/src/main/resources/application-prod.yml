@@ -1,5 +1,5 @@
 # Deployed environments (ECS Fargate). Values are injected by the task definition
-# from Secrets Manager and plain environment variables; see master.md configuration register.
+# from Secrets Manager and plain environment variables.
 spring:
   data:
     redis:

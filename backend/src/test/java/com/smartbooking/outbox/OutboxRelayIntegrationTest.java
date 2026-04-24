@@ -32,7 +32,7 @@ import software.amazon.awssdk.services.sqs.SqsClient;
 import software.amazon.awssdk.services.sqs.model.Message;
 import tools.jackson.databind.JsonNode;
 
-/** Outbox relay against real PostgreSQL and ElasticMQ (OUTBOX-02/03/07, TEST-10, TEST-13). */
+/** Outbox relay against real PostgreSQL and ElasticMQ. */
 class OutboxRelayIntegrationTest extends WorkerIntegrationTest {
 
     private static final SqsClient sqs = testSqs();

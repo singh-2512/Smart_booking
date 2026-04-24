@@ -1,6 +1,6 @@
 import type { BookingStatus, SlotStatus, WaitlistStatus } from '../api/types.ts';
 
-/** Human-readable status names; colour is never the only signal (Part B2). */
+/** Human-readable status names; colour is never the only signal. */
 export const SLOT_LABEL: Record<SlotStatus, string> = {
   AVAILABLE: 'Available',
   HELD: 'Held',

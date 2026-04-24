@@ -20,7 +20,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Creates the first administrator from secure configuration (AUTH-14): set
+ * Creates the first administrator from secure configuration: set
  * {@code ADMIN_BOOTSTRAP_EMAIL} and {@code ADMIN_BOOTSTRAP_PASSWORD} (from Secrets Manager in
  * AWS) for one deployment. There is no default password: with either value unset nothing
  * happens. An existing account with that email is never modified, so a restart cannot reset a

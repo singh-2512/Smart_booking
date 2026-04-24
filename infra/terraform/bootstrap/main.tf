@@ -1,4 +1,4 @@
-# Remote-state bootstrap (AWS-20). Applied once per AWS account, with local state, before any
+# Remote-state bootstrap. Applied once per AWS account, with local state, before any
 # environment. Creates the private, versioned, encrypted bucket that holds every environment's
 # state; locking uses S3-native lock files (use_lockfile), so no DynamoDB table is needed.
 #

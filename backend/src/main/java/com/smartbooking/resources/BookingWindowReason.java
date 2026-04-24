@@ -14,7 +14,7 @@ public enum BookingWindowReason {
     IN_PAST,
     /** The interval starts later than the booking horizon allows. */
     BEYOND_HORIZON,
-    /** Start or end is not on the resource's slot grid in local time (D-10). */
+    /** Start or end is not on the resource's slot grid in local time. */
     OFF_GRID,
     /** Shorter than the policy minimum (real elapsed time). */
     TOO_SHORT,

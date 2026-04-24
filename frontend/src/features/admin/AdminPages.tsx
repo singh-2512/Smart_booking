@@ -37,7 +37,7 @@ function AdminNav() {
   );
 }
 
-/** Resource management table (Part B3 screen 6, UI-09). */
+/** Resource management table. */
 export function AdminResourcesPage() {
   const [q, setQ] = useState('');
   const [page, setPage] = useState(0);
@@ -191,7 +191,7 @@ const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
 
 /**
- * The optional photograph (RES-12). Checked here for a fast answer; the server checks the type
+ * The optional photograph. Checked here for a fast answer; the server checks the type
  * from the file's bytes and the size again. Changing the photo does not change the resource's
  * version, so unsaved edits in the form above are kept.
  */
@@ -243,7 +243,7 @@ function PhotoPanel({
           label="Photo file"
           type="file"
           accept={PHOTO_TYPES.join(',')}
-          hint="JPEG, PNG or WebP, up to 2 MB. Use a freely licensed photo and record its credit in CREDITS.md."
+          hint="JPEG, PNG or WebP, up to 2 MB. Use a photo you are allowed to publish."
           onChange={(e) => {
             const chosen = e.target.files?.[0] ?? null;
             upload.reset();
@@ -385,7 +385,7 @@ function BlackoutsPanel({ resourceId, timezone }: { resourceId: string; timezone
   );
 }
 
-/** Reservation oversight (UI-10). */
+/** Reservation oversight. */
 export function AdminBookingsPage() {
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(0);
@@ -503,7 +503,7 @@ export function AdminBookingsPage() {
   );
 }
 
-/** Audit log (UI-10, AUDIT). */
+/** Audit log. */
 export function AdminAuditPage() {
   const [entityType, setEntityType] = useState('');
   const [action, setAction] = useState('');

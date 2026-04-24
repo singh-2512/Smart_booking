@@ -1,4 +1,4 @@
--- Token bucket, evaluated atomically by Redis (REDIS-05).
+-- Token bucket, evaluated atomically by Redis.
 -- KEYS[1]  bucket hash {tokens, ts}
 -- ARGV[1]  capacity (tokens)
 -- ARGV[2]  refill period in milliseconds (time to refill an empty bucket completely)

@@ -12,7 +12,7 @@ import java.util.UUID;
 /**
  * Plain-text email content. Pure functions of their inputs, so wording and time formatting are
  * unit tested without a mail server. Times are always shown in the resource's time zone with an
- * explicit label, as in the UI (UI-04): a booking at 10:00 in London is "10:00 GMT (Europe/London)".
+ * explicit label, as in the UI: a booking at 10:00 in London is "10:00 GMT (Europe/London)".
  */
 public final class EmailTemplates {
 

@@ -28,7 +28,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Registration, login, session refresh/logout, email verification and password reset
- * (AUTH-01…07, AUTH-11, SEC-17).
+ *.
  *
  * <p>Enumeration safety: registration, login failures and forgot-password give the same
  * response whether or not the email has an account, and the expensive password hash runs on
@@ -131,7 +131,7 @@ public class AuthService {
         });
     }
 
-    /** Exchanges a refresh token for a new access token and a rotated refresh token (AUTH-04). */
+    /** Exchanges a refresh token for a new access token and a rotated refresh token. */
     public SignedIn refresh(String rawRefreshToken, String userAgent) {
         RefreshTokenService.Issued rotated = refreshTokens.rotate(rawRefreshToken, userAgent)
                 .orElseThrow(() -> new ApiException(ProblemType.AUTHENTICATION_REQUIRED,
@@ -145,7 +145,7 @@ public class AuthService {
         refreshTokens.revokeSessionOf(rawRefreshToken);
     }
 
-    /** AUTH-06. Generic failure for unknown, used or expired tokens. */
+    /** Generic failure for unknown, used or expired tokens. */
     public UserResponse verifyEmail(String rawToken) {
         return transactions.execute(status -> {
             UUID userId = emailTokens.consume(EmailTokenService.Purpose.EMAIL_VERIFICATION, rawToken)
@@ -167,7 +167,7 @@ public class AuthService {
                         Map.of("userId", user.getId().toString()))));
     }
 
-    /** AUTH-07: always succeeds from the caller's view; a reset link is emailed only to existing accounts. */
+    /** Always succeeds from the caller's view; a reset link is emailed only to existing accounts. */
     public void forgotPassword(String email) {
         String normalised = User.normaliseEmail(email);
         transactions.executeWithoutResult(status -> users.findByEmail(normalised).ifPresent(user -> {

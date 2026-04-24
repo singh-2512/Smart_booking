@@ -1,6 +1,6 @@
 package com.smartbooking.audit;
 
-/** Audited business and security actions (AUDIT-01…06). Stored by name; never rename. */
+/** Audited business and security actions. Stored by name; never rename. */
 public enum AuditAction {
     RESOURCE_CREATED,
     RESOURCE_UPDATED,

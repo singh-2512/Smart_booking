@@ -1,4 +1,4 @@
-"""Generates the Grafana dashboards in infra/observability/grafana/dashboards (OBS-03).
+"""Generates the Grafana dashboards in infra/observability/grafana/dashboards.
 
 Dashboards are code: edit this file and run `python scripts/observability/build_dashboards.py`,
 never edit the JSON by hand. `check_dashboards.py` then verifies every query against a live
@@ -84,7 +84,7 @@ def booking_operations():
     b = Board()
     b.row("Bookings and API (role api)")
     b.panel("Booking conflicts per minute", [('sum(rate(booking_conflicts_total[5m])) * 60', "409 conflicts")],
-            w=8, description="Holds refused by the exclusion constraint (OBS-08). Expected under contention.")
+            w=8, description="Holds refused by the exclusion constraint. Expected under contention.")
     b.panel("HTTP 5xx ratio", [('sum(rate(http_server_requests_seconds_count{role="api", status=~"5.."}[5m])) '
                                 '/ clamp_min(sum(rate(http_server_requests_seconds_count{role="api"}[5m])), 1e-9)',
                                 "5xx / all")], w=8, unit="percentunit")
@@ -93,11 +93,11 @@ def booking_operations():
             w=8, unit="s")
     b.panel("Rate-limit decisions per minute",
             [('sum by (rule, outcome) (rate(ratelimit_decisions_total[5m])) * 60', "{{rule}} {{outcome}}")], w=12,
-            description="Limited requests per rule (OBS-08, REDIS-08).")
+            description="Limited requests per rule.")
     b.panel("Redis failures per minute",
             [('sum by (rule, policy) (rate(ratelimit_redis_failures_total[5m])) * 60', "rate limit {{rule}} ({{policy}})"),
              ('sum by (cache) (rate(cache_requests_total{result="error"}[5m])) * 60', "cache {{cache}}")], w=12,
-            description="Rate limiter fallback decisions and cache read errors (REDIS-08, REDIS-10).")
+            description="Rate limiter fallback decisions and cache read errors.")
     b.panel("Catalogue cache hit ratio",
             [('sum by (cache) (rate(cache_requests_total{result="hit"}[5m])) / '
               'clamp_min(sum by (cache) (rate(cache_requests_total{result=~"hit|miss"}[5m])), 1e-9)', "{{cache}}")],
@@ -113,18 +113,18 @@ def booking_operations():
              ('sum(rate(outbox_publish_failures_total[5m])) * 60', "failed attempts"),
              ('sum(increase(outbox_parked_total[15m]))', "parked (15 min)"),
              ('sum(increase(outbox_leases_lost_total[15m]))', "leases lost (15 min)")], w=9,
-            description="OBS-09. Parked events need an operator; lost leases mean a duplicate publication.")
+            description="Parked events need an operator; lost leases mean a duplicate publication.")
     b.panel("Notifications per minute by outcome",
             [('sum by (outcome) (rate(notifications_processed_total[5m])) * 60', "{{outcome}}")], w=12,
-            description="OBS-10. 'failed' is retried through SQS; 'duplicate' is absorbed redelivery.")
+            description="'failed' is retried through SQS; 'duplicate' is absorbed redelivery.")
     b.panel("Queue and dead-letter depth", [('max(notifications_queue_depth)', "queue"),
                                            ('max(notifications_dlq_depth)', "dead-letter queue")], w=12,
-            description="Refreshed every 60 s. Any DLQ message needs investigation (OBS-07).")
+            description="Refreshed every 60 s. Any DLQ message needs investigation.")
 
     b.row("Expiry worker (role worker)")
     b.panel("Holds expired by the worker per minute", [('sum(rate(holds_expired_total[5m])) * 60', "expired")], w=8)
     b.panel("Hold expiry lag (expiry time → released)", quantiles("holds_expiry_lag_seconds"), w=8, unit="s",
-            description="OBS-11. Bounded by app.worker.expiry-interval when the worker is healthy.")
+            description="Bounded by app.worker.expiry-interval when the worker is healthy.")
     b.panel("Expiry run duration and failures", quantiles("expiry_run_seconds")[1:2]
             + [('sum(increase(expiry_failures_total[15m]))', "failures (15 min)")], w=8)
     return dashboard("smart-booking-operations", "Smart Booking — Booking operations", b)

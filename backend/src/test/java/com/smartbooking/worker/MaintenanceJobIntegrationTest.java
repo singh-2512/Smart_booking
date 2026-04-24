@@ -11,7 +11,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-/** Retention clean-up (IDEM-07): expired idempotency records and old published outbox rows only. */
+/** Retention clean-up: expired idempotency records and old published outbox rows only. */
 class MaintenanceJobIntegrationTest extends WorkerIntegrationTest {
 
     @Autowired

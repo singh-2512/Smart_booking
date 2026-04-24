@@ -19,7 +19,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.annotations.UuidGenerator;
 
 /**
- * A reservation of one resource for {@code [startAt, endAt)} (BOOK-01…07). Every booking
+ * A reservation of one resource for {@code [startAt, endAt)}. Every booking
  * starts as a {@link BookingStatus#HELD} hold with an expiry; the methods below are the only
  * way to change its status and enforce the lifecycle in Java, mirroring the database trigger.
  *
@@ -99,7 +99,7 @@ public class Booking {
     }
 
     /**
-     * Confirms a hold (BOOK-03): only while the hold has not expired, even if the expiry
+     * Confirms a hold: only while the hold has not expired, even if the expiry
      * worker has not marked it {@code EXPIRED} yet.
      */
     public void confirm(Instant now) {

@@ -1,5 +1,5 @@
 -- Bookable resources, their weekly operating hours and date-specific closures
--- (RES-02..12). Resources are disabled (active = false), never deleted, so bookings can
+--. Resources are disabled (active = false), never deleted, so bookings can
 -- keep referencing them.
 
 CREATE TABLE resources (
@@ -16,7 +16,7 @@ CREATE TABLE resources (
     active                      BOOLEAN       NOT NULL DEFAULT TRUE,
     photo_key                   VARCHAR(300),
 
-    -- Booking policy (RES-11). Minutes unless stated otherwise.
+    -- Booking policy. Minutes unless stated otherwise.
     hold_minutes                INTEGER       NOT NULL DEFAULT 10,
     waitlist_offer_minutes      INTEGER       NOT NULL DEFAULT 30,
     slot_minutes                INTEGER       NOT NULL DEFAULT 15,
@@ -46,7 +46,7 @@ CREATE TABLE resources (
 
 -- Catalogue browsing filters on active resources by type; amenity filters use
 -- array containment (amenities @> ARRAY[...]), which a GIN index serves.
--- Query-plan evidence and search indexes follow in RES-T005.
+-- Search indexes are added in V7 and V9 after measuring the query plans.
 CREATE INDEX resources_active_type_idx ON resources (resource_type) WHERE active;
 CREATE INDEX resources_amenities_idx ON resources USING gin (amenities);
 
@@ -71,7 +71,7 @@ CREATE TABLE resource_operating_hours (
         int4range(opens_minute, closes_minute, '[)') WITH &&)
 );
 
--- Closures and blackout periods (RES-09) as absolute instants, so they are unambiguous
+-- Closures and blackout periods as absolute instants, so they are unambiguous
 -- across daylight-saving changes. Overlapping blackouts are harmless and allowed.
 CREATE TABLE resource_blackouts (
     id          UUID         PRIMARY KEY,

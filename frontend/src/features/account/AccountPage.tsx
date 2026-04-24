@@ -21,7 +21,7 @@ const passwordSchema = z
     path: ['confirm'],
   });
 
-/** Profile, password and sessions (Part B3 screen 7, UI-01, AUTH-09). */
+/** Profile, password and sessions. */
 export function AccountPage() {
   const { user, reload, logout } = useAuth();
   const queryClient = useQueryClient();

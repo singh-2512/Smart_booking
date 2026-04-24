@@ -9,7 +9,7 @@ import java.util.Objects;
 
 /**
  * One weekly opening interval {@code [opens, closes)} in the resource's local time
- * (RES-08). Minutes after local midnight; {@code closesMinute = 1440} means "until
+ *. Minutes after local midnight; {@code closesMinute = 1440} means "until
  * midnight". Overnight intervals are expressed as two intervals (until 1440 on one day,
  * from 0 on the next). Overlap between intervals of one resource is rejected by
  * {@link Resource} and by the {@code operating_hours_no_overlap} exclusion constraint.

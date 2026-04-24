@@ -15,7 +15,7 @@ import {
 } from './support.ts';
 
 /**
- * The main user journeys in a real browser against the running stack (TEST-20, TEST-30): the
+ * The main user journeys in a real browser against the running stack: the
  * React app, nginx, API, PostgreSQL, Redis, outbox relay, SQS (ElasticMQ), notification worker and
  * Mailpit all take part.
  */
@@ -49,7 +49,7 @@ test.describe.serial('journeys', () => {
     await page.getByRole('button', { name: 'Confirm booking' }).click();
     await expect(page.getByText('Confirmed', { exact: true }).first()).toBeVisible();
 
-    // The session survives a full reload through the HttpOnly refresh cookie (AUTH-11).
+    // The session survives a full reload through the HttpOnly refresh cookie.
     await page.reload();
     await expect(page.getByText('Confirmed', { exact: true }).first()).toBeVisible();
 
@@ -87,9 +87,9 @@ test.describe.serial('journeys', () => {
     await expect(page).toHaveURL(/\/waitlist$/);
     await expect(page.getByText('Waiting', { exact: true }).first()).toBeVisible();
 
-    // The owner cancels: the same transaction offers the slot to the waiter (D-04).
+    // The owner cancels: the same transaction offers the slot to the waiter.
     expect((await owner.post(`/api/v1/bookings/${bookingId}/cancel`, auth)).status()).toBe(200);
-    // WAIT-06: the waiter is told by email (outbox → SQS → worker → Mailpit), with the deadline.
+    // The waiter is told by email (outbox → SQS → worker → Mailpit), with the deadline.
     const offerLink = await linkFromEmail(customer.email, /https?:\/\/\S+\/waitlist\b/);
     await page.goto(new URL(offerLink).pathname);
     await page.getByRole('button', { name: 'Accept and book' }).click();
@@ -115,7 +115,7 @@ test.describe.serial('journeys', () => {
     await page.getByRole('button', { name: 'Create resource' }).click();
     await expect(page.getByRole('heading', { name })).toBeVisible();
 
-    // A photograph (RES-12): stored in S3Mock, served through the edge's /media/ under the CSP.
+    // A photograph: stored in S3Mock, served through the edge's /media/ under the CSP.
     await page.getByLabel('Photo file').setInputFiles({ name: 'room.png', mimeType: 'image/png', buffer: testPng() });
     await page.getByRole('button', { name: 'Upload photo' }).click();
     await expect(page.getByText('Photo updated.')).toBeVisible();

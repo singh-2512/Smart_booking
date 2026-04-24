@@ -6,7 +6,7 @@ import java.time.Duration;
 import java.util.Set;
 
 /**
- * Per-resource booking rules (RES-11), stored as columns of {@code resources}. Every limit
+ * Per-resource booking rules, stored as columns of {@code resources}. Every limit
  * is also a CHECK constraint in {@code V3__resources.sql}; this class validates first so
  * clients get field-level messages instead of a constraint violation.
  *

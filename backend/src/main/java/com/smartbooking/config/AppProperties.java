@@ -11,7 +11,7 @@ import org.springframework.validation.annotation.Validated;
 /**
  * Application-specific configuration under the {@code app} prefix.
  * Validated at startup so a missing or malformed value stops the process with a
- * message naming the property, instead of failing later on first use (LOCAL-04).
+ * message naming the property, instead of failing later on first use.
  */
 @Validated
 @ConfigurationProperties(prefix = "app")
@@ -27,9 +27,9 @@ public record AppProperties(
     public record Web(
             /* Public origin the browser uses, e.g. http://localhost:5173 or https://app.example.com. */
             @NotBlank String publicOrigin,
-            /* Largest accepted request body (SEC-08); JSON documents here are small. */
+            /* Largest accepted request body; JSON documents here are small. */
             @NotNull DataSize maxRequestBody,
-            /* CIDRs of our own proxies (nginx locally, the ALB subnets in AWS); X-Forwarded-For is read only from these (REDIS-07). */
+            /* CIDRs of our own proxies (nginx locally, the ALB subnets in AWS); X-Forwarded-For is read only from these. */
             @NotNull List<String> trustedProxies,
             /* Secret CloudFront sends as X-Origin-Verify; when it matches, CloudFront-Viewer-Address is the client. Blank: unused. */
             String originVerifySecret) {

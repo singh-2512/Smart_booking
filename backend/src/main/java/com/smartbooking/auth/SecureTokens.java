@@ -9,7 +9,7 @@ import java.util.HexFormat;
 
 /**
  * Opaque random tokens (refresh, email verification, password reset) and their storage hash
- * (AUTH-12). 256 random bits make guessing infeasible, so a fast hash (SHA-256) is enough for
+ *. 256 random bits make guessing infeasible, so a fast hash (SHA-256) is enough for
  * storage — unlike passwords, which have little entropy and need a slow hash.
  */
 public final class SecureTokens {

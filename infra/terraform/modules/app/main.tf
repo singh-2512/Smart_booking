@@ -1,13 +1,13 @@
-# ECS Fargate: one image, two services (STACK-16, AWS-05/06/12/13/15).
+# ECS Fargate: one image, two services.
 #   api    — private subnets behind the ALB; Flyway migrations at start-up
 #   worker — private subnets, no inbound traffic; outbox relay, notifications, expiry
 # Each task runs an ADOT collector sidecar: the application sends OTLP traces and metrics to
-# localhost, the sidecar forwards traces to X-Ray and metrics to CloudWatch (EMF) (OBS-06).
+# localhost, the sidecar forwards traces to X-Ray and metrics to CloudWatch (EMF).
 #
-# IAM (SEC-11): the execution role can read exactly the secrets each container needs; the API task
+# IAM: the execution role can read exactly the secrets each container needs; the API task
 # role has telemetry permissions only; the worker task role adds the notification queue and SES.
 # CI deploys new images by registering task-definition revisions, so the services ignore
-# task_definition drift (see docs/deployment.md).
+# task_definition drift.
 
 data "aws_region" "current" {}
 
@@ -48,7 +48,7 @@ locals {
   }
 }
 
-# ---------------------------------------------------------------- ECR (AWS-06)
+# ---------------------------------------------------------------- ECR
 resource "aws_ecr_repository" "backend" {
   name                 = "${var.name}-backend"
   image_tag_mutability = "IMMUTABLE" # a tag always means the same image (CI tags with the git SHA)
@@ -73,8 +73,8 @@ resource "aws_ecr_lifecycle_policy" "backend" {
 }
 
 # ---------------------------------------------------------------- secrets the application needs
-# Created empty: the operator stores the PEM key once (docs/deployment.md). Terraform never holds it.
-# Optional first administrator (AUTH-14): created at API start-up when admin_bootstrap_email is set
+# Created empty: the operator stores the PEM key once (README, "Deploying to AWS"). Terraform never holds it.
+# Optional first administrator: created at API start-up when admin_bootstrap_email is set
 # and the operator has stored a password here. Remove the email again after the first start.
 resource "aws_secretsmanager_secret" "admin_bootstrap" {
   count                   = var.admin_bootstrap_email == "" ? 0 : 1
@@ -163,7 +163,7 @@ resource "aws_iam_role_policy" "api_telemetry" {
   policy = data.aws_iam_policy_document.telemetry.json
 }
 
-# Only the API stores photographs, and only under media/resources/ (SEC-11).
+# Only the API stores photographs, and only under media/resources/.
 data "aws_iam_policy_document" "api_media" {
   statement {
     sid       = "ResourcePhotos"
@@ -292,7 +292,7 @@ resource "aws_ecs_task_definition" "worker" {
         { name = "NOTIFICATION_DLQ", value = var.dlq_name },
         { name = "EMAIL_FROM", value = var.email_from },
       ])
-      # No Redis password and no JWT key: the worker uses neither (STACK-T002).
+      # No Redis password and no JWT key: the worker uses neither.
       secrets = [
         { name = "DB_PASSWORD", valueFrom = "${var.db_master_secret_arn}:password::" },
       ]
@@ -305,7 +305,7 @@ resource "aws_ecs_task_definition" "worker" {
   ])
 }
 
-# ---------------------------------------------------------------- services (AWS-15)
+# ---------------------------------------------------------------- services
 resource "aws_ecs_service" "api" {
   name                              = "api"
   cluster                           = aws_ecs_cluster.this.id

@@ -30,15 +30,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Resource administration (RES-01…12, AUDIT-01/05), the public catalogue reads, and the
- * availability calendar (RES-13). Availability is a read-only view: it is computed from the
+ * Resource administration, the public catalogue reads, and the
+ * availability calendar. Availability is a read-only view: it is computed from the
  * same rules the hold transaction enforces, but the database decides at booking time — the
- * response is explicitly not cacheable and may be stale a moment later (UI-14).
+ * response is explicitly not cacheable and may be stale a moment later.
  */
 @Service
 public class ResourceService {
 
-    /** Published after an administrative change commits; the catalogue cache listens (REDIS-T001). */
+    /** Published after an administrative change commits; the catalogue cache listens. */
     public record ResourceChanged(UUID resourceId) {
     }
 

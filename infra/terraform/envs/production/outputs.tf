@@ -40,7 +40,7 @@ output "github_deploy_role_arn" {
 }
 
 output "jwt_secret_arn" {
-  description = "Store the JWT signing key here before the first deployment (docs/deployment.md)."
+  description = "Store the JWT signing key here before the first deployment."
   value       = module.app.jwt_secret_arn
 }
 

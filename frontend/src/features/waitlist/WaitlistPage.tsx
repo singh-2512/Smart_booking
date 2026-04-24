@@ -12,7 +12,7 @@ import {
 } from '../../components/ui.tsx';
 import { useNow } from '../../app/useNow.ts';
 
-/** Waitlist entries and offers (Part B3 screen 5, UI-08). */
+/** Waitlist entries and offers. */
 export function WaitlistPage() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();

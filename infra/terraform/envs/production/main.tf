@@ -1,5 +1,5 @@
-# Production environment: composes the modules. See docs/deployment.md before running anything —
-# `terraform apply` here creates billable resources (AWS-24, AWS-25).
+# Production environment: composes the modules. Read "Deploying to AWS" in the README before running anything —
+# `terraform apply` here creates billable resources.
 #
 #   terraform init -backend-config=backend.hcl
 #   terraform plan -var-file=production.tfvars -out=tfplan
@@ -23,7 +23,7 @@ terraform {
   backend "s3" {
     key          = "smart-booking/production/terraform.tfstate"
     encrypt      = true
-    use_lockfile = true # S3-native state locking (AWS-20)
+    use_lockfile = true # S3-native state locking
   }
 }
 

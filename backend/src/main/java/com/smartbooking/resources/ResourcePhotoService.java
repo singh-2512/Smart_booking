@@ -20,7 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The optional resource photograph (RES-12). Object storage and the database cannot commit
+ * The optional resource photograph. Object storage and the database cannot commit
  * together, so the order is chosen to make every failure harmless:
  *
  * <ol>

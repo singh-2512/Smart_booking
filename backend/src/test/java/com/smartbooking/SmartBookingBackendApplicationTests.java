@@ -19,7 +19,7 @@ import org.springframework.test.context.ActiveProfiles;
 
 /**
  * Foundation smoke test: the application starts against real PostgreSQL and Redis,
- * Flyway migrates an empty database (DB-05), probes report UP (OBS-01) and the
+ * Flyway migrates an empty database, probes report UP and the
  * default security posture denies unknown endpoints.
  */
 @Import(TestcontainersConfiguration.class)

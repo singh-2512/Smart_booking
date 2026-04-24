@@ -12,7 +12,7 @@ import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactor
 import org.springframework.scheduling.annotation.ScheduledAnnotationBeanPostProcessor;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 
-/** The API process serves HTTP and never runs background jobs (STACK-T002). */
+/** The API process serves HTTP and never runs background jobs. */
 class ApiRoleIntegrationTest extends IntegrationTest {
 
     @Autowired

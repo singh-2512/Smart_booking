@@ -13,7 +13,7 @@ import software.amazon.awssdk.services.s3.S3ClientBuilder;
 
 /**
  * S3 client for the API (photo uploads). Only the API writes media, so only the API task role has
- * {@code s3:PutObject}/{@code DeleteObject}, and only on {@code media/resources/*} (SEC-11).
+ * {@code s3:PutObject}/{@code DeleteObject}, and only on {@code media/resources/*}.
  * Path-style addressing is needed for S3Mock, which cannot resolve bucket subdomains.
  */
 @Configuration

@@ -1,7 +1,7 @@
 import { QueryClient } from '@tanstack/react-query';
 
 /**
- * Server-state cache (UI-14). Availability is never treated as authoritative:
+ * Server-state cache. Availability is never treated as authoritative:
  * it is refetched on focus and its staleTime is overridden per query in the
  * availability feature; the backend decides every booking outcome.
  */

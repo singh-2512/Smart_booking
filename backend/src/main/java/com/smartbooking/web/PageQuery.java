@@ -9,7 +9,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
 /**
- * Validated pagination and sorting parameters for list endpoints (API-03).
+ * Validated pagination and sorting parameters for list endpoints.
  *
  * <p>Convention: {@code ?page=0&size=20&sort=name,asc}. {@code page} is zero-based,
  * {@code size} is 1–{@value #MAX_SIZE}, and {@code sort} names one field from the

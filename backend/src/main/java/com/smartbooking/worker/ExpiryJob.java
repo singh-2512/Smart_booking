@@ -20,13 +20,13 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
- * Background expiry (BOOK-04, WAIT-08, OBS-11).
+ * Background expiry.
  *
  * <p>Holds: due holds are <em>read</em> without locks, then each is expired by
  * {@link BookingService#expireDueHold} in its own transaction — resource lock first, then the row,
  * the same order as every booking write, so the worker can never deadlock with a hold request.
  * Expiring an offer hold expires the offer and promotes the next waiter in that same transaction
- * (D-04). Several worker instances may run this job: the loser of a race finds the hold already
+ *. Several worker instances may run this job: the loser of a race finds the hold already
  * expired under the lock and does nothing.
  *
  * <p>Waitlist: waiting entries whose interval has started are expired.

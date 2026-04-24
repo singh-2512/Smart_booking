@@ -15,13 +15,13 @@
     <description>Smart Booking Platform backend</description>
     <properties>
         <java.version>25</java.version>
-        <!-- Fixed timestamp makes the packaged jar byte-for-byte reproducible (CI-14). -->
+        <!-- Fixed timestamp makes the packaged jar byte-for-byte reproducible. -->
         <project.build.outputTimestamp>2026-10-26T00:00:00Z</project.build.outputTimestamp>
         <!-- On some Windows hosts the JDK cannot create the AF_UNIX socket its NIO selector
              needs inside the user temp folder ("Unable to establish loopback connection").
              A directory under target/ always works and is harmless on other platforms. -->
         <argLine>-Djdk.net.unixdomain.tmpdir=${project.build.directory}</argLine>
-        <!-- AWS SDK v2 (STACK-13). Released almost daily; pinned to a release at least two weeks old. -->
+        <!-- AWS SDK v2. Released almost daily; pinned to a release at least two weeks old. -->
         <aws-sdk.version>2.55.16</aws-sdk.version>
     </properties>
     <dependencyManagement>
@@ -83,13 +83,13 @@
             <scope>runtime</scope>
         </dependency>
         <dependency>
-            <!-- OpenAPI 3.1 document and Swagger UI (API-04). 3.x is the line for Spring Boot 4. -->
+            <!-- OpenAPI 3.1 document and Swagger UI. 3.x is the line for Spring Boot 4. -->
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
             <version>3.2.0</version>
         </dependency>
         <dependency>
-            <!-- Outbox relay and notification consumer (OUTBOX-02/04); ElasticMQ locally (D-03). -->
+            <!-- Outbox relay and notification consumer; ElasticMQ locally. -->
             <groupId>software.amazon.awssdk</groupId>
             <artifactId>sqs</artifactId>
             <exclusions>
@@ -101,7 +101,7 @@
             </exclusions>
         </dependency>
         <dependency>
-            <!-- Resource photographs (RES-12); S3Mock locally (D-03). -->
+            <!-- Resource photographs; S3Mock locally. -->
             <groupId>software.amazon.awssdk</groupId>
             <artifactId>s3</artifactId>
             <exclusions>
@@ -113,7 +113,7 @@
             </exclusions>
         </dependency>
         <dependency>
-            <!-- Email in AWS (OUTBOX-05). -->
+            <!-- Email in AWS. -->
             <groupId>software.amazon.awssdk</groupId>
             <artifactId>sesv2</artifactId>
             <exclusions>
@@ -125,7 +125,7 @@
             </exclusions>
         </dependency>
         <dependency>
-            <!-- SMTP adapter for Mailpit locally (OUTBOX-05). -->
+            <!-- SMTP adapter for Mailpit locally. -->
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-mail</artifactId>
         </dependency>

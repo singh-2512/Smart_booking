@@ -24,8 +24,8 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Cache-aside for the public resource catalogue: resource details and search pages
- * (REDIS-01…03). Availability is never cached — it contains bookings, and Redis must never decide
- * whether a reservation exists (STACK-47, REDIS-09).
+ *. Availability is never cached — it contains bookings, and Redis must never decide
+ * whether a reservation exists.
  *
  * <p><b>Generations instead of deletes.</b> Every key embeds a generation number: one per resource
  * for details, one global for search pages. Invalidation increments the generation after the
@@ -35,7 +35,7 @@ import tools.jackson.databind.json.JsonMapper;
  *
  * <p><b>Redis failures</b> never fail a request: the value is loaded from PostgreSQL, the error is
  * counted, and the cache is bypassed for {@code bypass-after-failure} so requests do not each wait
- * for the Redis timeout (REDIS-10: the catalogue fails open — it is a cache, not a control).
+ * for the Redis timeout (the catalogue fails open — it is a cache, not a control).
  */
 @Component
 @ApiProcess

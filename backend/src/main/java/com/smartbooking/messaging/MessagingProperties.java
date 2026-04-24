@@ -6,7 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
 /**
- * SQS settings under {@code app.messaging} (STACK-13, D-03).
+ * SQS settings under {@code app.messaging}.
  *
  * @param region AWS region; blank uses the SDK's default region chain ({@code AWS_REGION})
  * @param sqsEndpoint endpoint override for the local emulator (ElasticMQ); empty in AWS

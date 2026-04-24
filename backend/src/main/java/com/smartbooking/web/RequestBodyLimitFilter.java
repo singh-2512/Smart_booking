@@ -20,15 +20,15 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Caps request body size (SEC-08). The API only accepts small JSON documents, so large
+ * Caps request body size. The API only accepts small JSON documents, so large
  * bodies are rejected before any parsing or authentication work is spent on them.
  *
  * <p>A declared {@code Content-Length} over the limit is answered immediately with 413. A
  * body without a length (chunked transfer) is counted while it is read; crossing the limit
  * raises {@link PayloadTooLargeException}, which {@link ApiExceptionHandler} maps to 413.
  *
- * <p>The one exception is the photo upload ({@code PUT /api/v1/admin/resources/{id}/photo},
- * RES-12), limited to {@code app.media.max-photo-size} instead.
+ * <p>The one exception is the photo upload ({@code PUT /api/v1/admin/resources/{id}/photo}),
+ * limited to {@code app.media.max-photo-size} instead.
  */
 @ApiProcess
 @Component

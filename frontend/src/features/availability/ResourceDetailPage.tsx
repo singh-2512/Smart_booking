@@ -22,9 +22,9 @@ import { TYPE_LABEL } from '../resources/labels.ts';
 import { classify, nextSelection, rangeOf, type Selection } from './selection.ts';
 
 /**
- * Availability and booking (Part B3 screen 2, UI-03/04/05). The timeline shows one local day
+ * Availability and booking. The timeline shows one local day
  * of the resource; times are in the resource's zone with the zone named. Availability is
- * refetched on focus and every 30 s and never trusted: the hold request decides (UI-14).
+ * refetched on focus and every 30 s and never trusted: the hold request decides.
  */
 export function ResourceDetailPage() {
   const { id = '' } = useParams();

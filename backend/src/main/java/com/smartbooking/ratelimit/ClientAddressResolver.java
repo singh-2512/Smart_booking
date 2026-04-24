@@ -11,13 +11,13 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 /**
- * The address of the real client, for per-client limits (REDIS-06, REDIS-07). Forwarding headers
+ * The address of the real client, for per-client limits. Forwarding headers
  * are believed only from hops we operate:
  *
  * <ol>
  *   <li>If the direct peer is not a trusted proxy, the peer <em>is</em> the client; any
  *       {@code X-Forwarded-For} it sent is ignored (a client can write anything there).</li>
- *   <li>In AWS (viewer → CloudFront → ALB → ECS, D-02): CloudFront adds a secret origin header and
+ *   <li>In AWS (viewer → CloudFront → ALB → ECS): CloudFront adds a secret origin header and
  *       {@code CloudFront-Viewer-Address}. When the peer is trusted (the ALB) and the secret matches,
  *       that header is the client. Walking {@code X-Forwarded-For} would not work there: its last
  *       hop is a CloudFront edge address, which is public and not ours.</li>

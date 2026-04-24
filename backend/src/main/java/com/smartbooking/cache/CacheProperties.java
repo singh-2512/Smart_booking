@@ -6,7 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
 /**
- * Catalogue cache settings under {@code app.cache} (REDIS-01…03).
+ * Catalogue cache settings under {@code app.cache}.
  *
  * @param enabled turn the cache off entirely (every read goes to PostgreSQL)
  * @param resourceTtl lifetime of a cached resource detail; bounds staleness if an invalidation is lost

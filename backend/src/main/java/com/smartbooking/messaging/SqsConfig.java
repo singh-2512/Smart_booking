@@ -13,7 +13,7 @@ import software.amazon.awssdk.services.sqs.SqsClientBuilder;
 /**
  * SQS client for the worker. Credentials come from the SDK's default chain: the ECS task role in
  * AWS, the (ignored) dummy keys in {@code .env} locally. Only the worker talks to SQS, so only the
- * worker's IAM role needs SQS permissions (SEC-11).
+ * worker's IAM role needs SQS permissions.
  */
 @Configuration
 @WorkerProcess

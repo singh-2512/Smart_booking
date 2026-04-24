@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Redis client behaviour during an outage (REDIS-10).
+ * Redis client behaviour during an outage.
  *
  * <p>By default Lettuce queues commands while it reconnects, so with Redis down every cache read
  * and rate-limit check waited out the full command timeout (2 s) before the fail-open paths ran —

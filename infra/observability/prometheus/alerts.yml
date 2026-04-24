@@ -1,4 +1,4 @@
-# Local alert rules (OBS-07). Same conditions as the CloudWatch alarms defined in Terraform for AWS,
+# Local alert rules. Same conditions as the CloudWatch alarms defined in Terraform for AWS,
 # so they can be watched and tested locally at http://localhost:9091/alerts. No Alertmanager runs
 # locally; in AWS the CloudWatch alarms notify through SNS.
 groups:

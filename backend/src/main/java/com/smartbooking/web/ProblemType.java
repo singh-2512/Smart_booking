@@ -4,7 +4,7 @@ import java.net.URI;
 import org.springframework.http.HttpStatus;
 
 /**
- * Stable Problem Details types (API-03, RFC 9457). The {@code type} is a relative URI
+ * Stable Problem Details types (RFC 9457). The {@code type} is a relative URI
  * that clients may switch on; titles are human-readable and may change, types may not.
  */
 public enum ProblemType {

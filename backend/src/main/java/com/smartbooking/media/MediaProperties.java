@@ -8,7 +8,7 @@ import org.springframework.util.unit.DataSize;
 import org.springframework.validation.annotation.Validated;
 
 /**
- * Photograph storage under {@code app.media} (RES-12, D-03).
+ * Photograph storage under {@code app.media}.
  *
  * @param bucket S3 bucket holding {@code media/…} objects (S3Mock's initial bucket locally)
  * @param s3Endpoint endpoint override for S3Mock; empty in AWS

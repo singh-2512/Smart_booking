@@ -12,7 +12,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
-/** Correlation ids and request-size limits through the real HTTP stack (API-05, SEC-08). */
+/** Correlation ids and request-size limits through the real HTTP stack. */
 class ApiConventionsIntegrationTest extends IntegrationTest {
 
     /** Larger than the 64 KB default limit. */

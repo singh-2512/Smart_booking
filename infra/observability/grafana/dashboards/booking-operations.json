@@ -50,7 +50,7 @@
      "legendFormat": "409 conflicts"
     }
    ],
-   "description": "Holds refused by the exclusion constraint (OBS-08). Expected under contention."
+   "description": "Holds refused by the exclusion constraint. Expected under contention."
   },
   {
    "id": 3,
@@ -139,7 +139,7 @@
      "legendFormat": "{{rule}} {{outcome}}"
     }
    ],
-   "description": "Limited requests per rule (OBS-08, REDIS-08)."
+   "description": "Limited requests per rule."
   },
   {
    "id": 6,
@@ -167,7 +167,7 @@
      "legendFormat": "cache {{cache}}"
     }
    ],
-   "description": "Rate limiter fallback decisions and cache read errors (REDIS-08, REDIS-10)."
+   "description": "Rate limiter fallback decisions and cache read errors."
   },
   {
    "id": 7,
@@ -328,7 +328,7 @@
      "legendFormat": "leases lost (15 min)"
     }
    ],
-   "description": "OBS-09. Parked events need an operator; lost leases mean a duplicate publication."
+   "description": "Parked events need an operator; lost leases mean a duplicate publication."
   },
   {
    "id": 13,
@@ -351,7 +351,7 @@
      "legendFormat": "{{outcome}}"
     }
    ],
-   "description": "OBS-10. 'failed' is retried through SQS; 'duplicate' is absorbed redelivery."
+   "description": "'failed' is retried through SQS; 'duplicate' is absorbed redelivery."
   },
   {
    "id": 14,
@@ -379,7 +379,7 @@
      "legendFormat": "dead-letter queue"
     }
    ],
-   "description": "Refreshed every 60 s. Any DLQ message needs investigation (OBS-07)."
+   "description": "Refreshed every 60 s. Any DLQ message needs investigation."
   },
   {
    "id": 15,
@@ -453,7 +453,7 @@
     },
     "overrides": []
    },
-   "description": "OBS-11. Bounded by app.worker.expiry-interval when the worker is healthy."
+   "description": "Bounded by app.worker.expiry-interval when the worker is healthy."
   },
   {
    "id": 18,

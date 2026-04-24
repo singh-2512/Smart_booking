@@ -1,4 +1,4 @@
-# Security groups (AWS-02, AWS-22). Least privilege in both directions:
+# Security groups. Least privilege in both directions:
 #   ALB    ← 443 from CloudFront's origin-facing prefix list only; → API 8080/8081
 #   API    ← ALB only; → PostgreSQL, Redis, HTTPS (AWS APIs, through NAT)
 #   worker ← nothing; → PostgreSQL, HTTPS (SQS, SES, Secrets Manager), SMTP never

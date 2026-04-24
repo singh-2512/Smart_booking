@@ -9,7 +9,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
 /**
- * Rate-limit rules under {@code app.rate-limits} (REDIS-04…10). Each rule is a token bucket:
+ * Rate-limit rules under {@code app.rate-limits}. Each rule is a token bucket:
  * {@code capacity} requests at once, refilled evenly over {@code period}.
  *
  * @param enabled turn rate limiting off (the test profile does, except in the rate-limit tests)
@@ -20,12 +20,12 @@ import org.springframework.validation.annotation.Validated;
 public record RateLimitProperties(boolean enabled, @NotNull Map<String, @Valid Rule> rules) {
 
     /**
-     * @param onRedisFailure what to do when Redis cannot answer (REDIS-10)
+     * @param onRedisFailure what to do when Redis cannot answer
      */
     public record Rule(@Min(1) int capacity, @NotNull Duration period, @NotNull FailurePolicy onRedisFailure) {
     }
 
-    /** Endpoint-specific behaviour while Redis is unavailable (REDIS-10). */
+    /** Endpoint-specific behaviour while Redis is unavailable. */
     public enum FailurePolicy {
         /**
          * Allow the request. For endpoints whose correctness does not depend on the limit (holds:

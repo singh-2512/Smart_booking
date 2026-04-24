@@ -41,7 +41,7 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * <p>The refresh token travels only in an {@code HttpOnly; Secure; SameSite=Strict} cookie
  * scoped to {@code /api/v1/auth}: JavaScript cannot read it, it is not sent to any other API
- * path, and the SPA keeps the short-lived access token in memory (AUTH-11).
+ * path, and the SPA keeps the short-lived access token in memory.
  */
 @ApiProcess
 @RestController
@@ -141,7 +141,7 @@ public class AuthController {
         return ResponseEntity.accepted().build();
     }
 
-    /** 202 whether or not the address has an account (SEC-17). */
+    /** 202 whether or not the address has an account. */
     @SecurityRequirements // public: no bearer token
     @RateLimited("password-reset-ip")
     @PostMapping("/forgot-password")
@@ -161,7 +161,7 @@ public class AuthController {
 
     /**
      * Per-account limit keyed by the normalised address in the body, after the per-address limit.
-     * Applied whether or not the account exists, so the response reveals nothing (SEC-17).
+     * Applied whether or not the account exists, so the response reveals nothing.
      */
     private void requireWithinLimit(String rule, String email) {
         RateLimiter.Decision decision = rateLimiter.check(rule, "account:" + User.normaliseEmail(email));

@@ -1,9 +1,9 @@
-"""Clean-clone start-up check (LOCAL-T002, LOCAL-05): does a fresh clone start and work with only
+"""Clean-clone start-up check: does a fresh clone start and work with only
 the documented steps?
 
 1. Stops the local stack (`docker compose down` — volumes and data are kept).
 2. Clones the committed state into a temporary folder (untracked or uncommitted files cannot help).
-3. Follows the README: `cp .env.example .env`, `docker compose up --build --wait`, under a separate
+3. Follows the documented start-up: `cp .env.example .env`, `docker compose up --build --wait`, under a separate
    Compose project name so it gets fresh volumes and network.
 4. Runs the Playwright suite against it (registration, email, booking, waitlist, admin, axe).
 5. Removes the clean stack and its volumes, then restarts the original stack.

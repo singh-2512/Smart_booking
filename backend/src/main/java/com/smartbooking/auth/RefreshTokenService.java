@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Refresh-token sessions (AUTH-03, AUTH-04, AUTH-09, AUTH-12).
+ * Refresh-token sessions.
  *
  * <p>A <em>family</em> is one sign-in session. {@link #rotate} exchanges a valid token for a
  * new one in the same family and marks the old one rotated. If a rotated token is presented

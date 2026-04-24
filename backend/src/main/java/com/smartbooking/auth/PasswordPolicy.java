@@ -9,7 +9,7 @@ import java.util.Set;
 import org.springframework.stereotype.Component;
 
 /**
- * Password rules for new passwords (AUTH-05), following NIST SP 800-63B: length over
+ * Password rules for new passwords, following NIST SP 800-63B: length over
  * composition rules, plus a blocklist. Returns every violated rule so the client can
  * show all of them at once.
  */

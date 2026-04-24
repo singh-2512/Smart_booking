@@ -18,7 +18,7 @@ import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.utility.DockerImageName;
 
 /**
- * Resource photographs (RES-12) against S3Mock, the same emulator as Compose (D-03): upload,
+ * Resource photographs against S3Mock, the same emulator as Compose: upload,
  * replacement, removal, validation, size limit, authorization, audit, cache invalidation and
  * object clean-up.
  */

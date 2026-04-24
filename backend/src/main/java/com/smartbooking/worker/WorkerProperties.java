@@ -8,11 +8,11 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
 /**
- * Worker job settings under {@code app.worker} (BOOK-04, IDEM-07).
+ * Worker job settings under {@code app.worker}.
  *
  * @param schedulingEnabled run the {@code @Scheduled} jobs; tests turn this off and call jobs directly
  * @param expiryInterval pause between expiry runs; bounds how long an expired hold can still be seen as
- *        held when no booking request touches its interval (a request expires it immediately, CONC-03)
+ *        held when no booking request touches its interval (a request expires it immediately)
  * @param expiryBatchSize holds and waitlist entries handled per run
  * @param maintenanceInterval pause between clean-up runs
  * @param cleanupBatchSize rows deleted per statement, so clean-up never holds long locks

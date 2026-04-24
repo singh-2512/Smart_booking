@@ -8,7 +8,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
 /**
- * Real PostgreSQL and Redis for integration tests (STACK-46). Image tags match
+ * Real PostgreSQL and Redis for integration tests. Image tags match
  * docker-compose.yml so tests exercise the same server versions as local development.
  * {@code @ServiceConnection} overrides the datasource and Redis connection settings.
  *

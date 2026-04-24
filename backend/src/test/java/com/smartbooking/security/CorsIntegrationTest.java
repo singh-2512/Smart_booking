@@ -10,7 +10,7 @@ import java.util.Locale;
 import org.junit.jupiter.api.Test;
 
 /**
- * No cross-origin access (SEC-04): the SPA and the API share one origin (D-02), so the API has no
+ * No cross-origin access: the SPA and the API share one origin, so the API has no
  * CORS configuration at all and must never answer with {@code Access-Control-Allow-*}. Without
  * those headers a browser refuses to hand another site the response, including to a preflight.
  */

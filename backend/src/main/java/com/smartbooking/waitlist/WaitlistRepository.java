@@ -30,7 +30,7 @@ public interface WaitlistRepository extends JpaRepository<WaitlistEntry, UUID> {
     /**
      * Waiting entries whose interval overlaps {@code [from, to)}, oldest first, locked
      * {@code FOR UPDATE}. Deliberately <b>not</b> {@code SKIP LOCKED}: skipping a locked entry
-     * would let a younger waiter jump the queue (WAIT-03, WAIT-12).
+     * would let a younger waiter jump the queue.
      */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
@@ -42,7 +42,7 @@ public interface WaitlistRepository extends JpaRepository<WaitlistEntry, UUID> {
             @Param("to") Instant to);
 
     /**
-     * Waiting entries whose interval has started: they can no longer be offered (BOOK-T005).
+     * Waiting entries whose interval has started: they can no longer be offered.
      * {@code SKIP LOCKED} is safe here — unlike promotion, order does not matter for expiry, and a
      * row locked by a promotion is re-examined on the next run.
      */

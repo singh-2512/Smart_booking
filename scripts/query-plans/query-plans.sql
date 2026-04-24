@@ -1,4 +1,4 @@
--- Query-plan evidence for the main read paths (RES-15, DB-04).
+-- Query-plan evidence for the main read paths.
 -- Runs entirely inside one transaction that is ROLLED BACK at the end: it inserts synthetic
 -- data, captures EXPLAIN (ANALYZE, BUFFERS) with and without each index, and leaves the
 -- database unchanged. Run against the local Compose database:

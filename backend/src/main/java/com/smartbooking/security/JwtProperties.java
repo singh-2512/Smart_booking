@@ -9,7 +9,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
 /**
- * Access-token settings under {@code app.security.jwt} (AUTH-03, AUTH-13).
+ * Access-token settings under {@code app.security.jwt}.
  *
  * @param issuer value of the {@code iss} claim; validated on every request
  * @param audience required entry of the {@code aud} claim

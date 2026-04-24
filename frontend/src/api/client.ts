@@ -1,9 +1,9 @@
 import type { TokenResponse } from './types.ts';
 
 /**
- * HTTP client for /api/v1 (same origin; D-02).
+ * HTTP client for /api/v1 (same origin).
  *
- * - The access token is kept in memory only (AUTH-11); it is never written to localStorage.
+ * - The access token is kept in memory only; it is never written to localStorage.
  * - On a 401, the client refreshes once through the HttpOnly refresh cookie and retries.
  *   Concurrent 401s share a single refresh request: rotating the refresh token twice in
  *   parallel would look like token reuse to the server.

@@ -1,4 +1,4 @@
-"""Runs the k6 load scenarios against the local Compose stack and checks the database (OBS-12, OBS-13).
+"""Runs the k6 load scenarios against the local Compose stack and checks the database.
 
 Steps: restart the API without rate limits (overlay file), create load users (registration through
 the edge, then verified in SQL) and dedicated rooms, run each scenario in the grafana/k6 image on the

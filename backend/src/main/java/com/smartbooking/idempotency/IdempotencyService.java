@@ -25,7 +25,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Runs a mutation at most once per {@code (user, operation, Idempotency-Key)} and replays its
- * successful response for retries (IDEM-01…09).
+ * successful response for retries.
  *
  * <p>Protocol, all inside <b>one</b> database transaction together with the operation:
  * <ol>
@@ -143,7 +143,7 @@ public class IdempotencyService {
         return new Result(outcome.status(), body, false);
     }
 
-    /** Retention clean-up (IDEM-07); run periodically by the worker. Returns rows deleted. */
+    /** Retention clean-up; run periodically by the worker. Returns rows deleted. */
     public int deleteExpired(int limit) {
         return jdbc.update("""
                 DELETE FROM idempotency_records WHERE id IN (

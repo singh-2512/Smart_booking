@@ -15,7 +15,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
- * Retention clean-up (IDEM-07, outbox retention). Deletes in small batches so no statement holds
+ * Retention clean-up (outbox retention). Deletes in small batches so no statement holds
  * long locks or bloats one transaction:
  * <ul>
  *   <li>idempotency records past {@code expires_at} (24 h after creation) — an expired record is

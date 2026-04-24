@@ -19,7 +19,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Read-only projections for administrator oversight (UI-10, AUDIT): bookings across all users
+ * Read-only projections for administrator oversight: bookings across all users
  * and the audit log. Every filter is a bind parameter; the sort order is fixed.
  */
 @ApiProcess

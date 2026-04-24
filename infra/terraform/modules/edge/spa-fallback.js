@@ -1,4 +1,4 @@
-// CloudFront Function (viewer request) on the S3 behaviour only (AWS-04).
+// CloudFront Function (viewer request) on the S3 behaviour only.
 // A path whose last segment has no file extension is a client-side route of the SPA
 // (/bookings/123, /admin/audit): serve index.html. Files (/assets/index-abc.js) pass through.
 // The /api/* behaviour never runs this function, so API 403/404 responses stay Problem Details.

@@ -33,9 +33,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Hold, confirm, cancel and read reservations (BOOK-02…04, CONC-03/04, IDEM, AUDIT, OUTBOX).
+ * Hold, confirm, cancel and read reservations (IDEM, AUDIT, OUTBOX).
  *
- * <p>Hold transaction, in order: idempotency record → verified-email gate (D-05) → resource
+ * <p>Hold transaction, in order: idempotency record → verified-email gate → resource
  * rules ({@link BookingWindowValidator}) → expire stale overlapping holds under row locks →
  * insert the hold (the exclusion constraint decides any conflict) → audit + outbox rows →
  * store the response for replays → commit. A conflict aborts the whole transaction; it is
@@ -101,7 +101,7 @@ public class BookingService {
 
     /**
      * Expires stale holds overlapping the request in a short transaction of its own, before the
-     * hold transaction. Their release (and any waitlist offer it triggers, D-04) must commit even
+     * hold transaction. Their release (and any waitlist offer it triggers) must commit even
      * if the hold that follows conflicts; inside the hold transaction a conflict would roll the
      * expiry back and leave the waitlist stuck until the worker runs. Skipped without locking
      * when nothing overlapping is stale (the common case).
@@ -153,7 +153,7 @@ public class BookingService {
 
     /**
      * Marks an expired hold {@code EXPIRED} and releases its slot. Used by the hold transaction
-     * (CONC-03) and by the expiry worker (BOOK-04); the caller holds the resource lock
+     * and by the expiry worker; the caller holds the resource lock
      * ({@link ResourceLocks}) and the row lock.
      */
     public void expireHold(Booking hold, Instant now) {
@@ -166,11 +166,11 @@ public class BookingService {
     }
 
     /**
-     * Expires one hold found by the expiry worker (BOOK-04), in its own transaction, with the
+     * Expires one hold found by the expiry worker, in its own transaction, with the
      * same lock order as every booking write: resource lock first, then the row. The row is
      * re-checked under the lock, so a hold confirmed or cancelled meanwhile (or expired by another
      * worker or by a hold request) is left alone. Promotion of the next waiter runs in this
-     * transaction (D-04). Returns whether this call expired it.
+     * transaction. Returns whether this call expired it.
      */
     public boolean expireDueHold(UUID bookingId, UUID resourceId) {
         return Boolean.TRUE.equals(transactions.execute(status -> {
@@ -199,7 +199,7 @@ public class BookingService {
     }
 
     /**
-     * Cancels the caller's booking (BOOK-02 step 8). Holds can always be released; a confirmed
+     * Cancels the caller's booking. Holds can always be released; a confirmed
      * booking only until {@code cancellation_cutoff_minutes} before it starts. Administrators
      * bypass the cut-off ({@code asAdmin}) and may cancel any booking.
      */

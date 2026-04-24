@@ -6,7 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
 /**
- * {@code app.idempotency.*} (IDEM-07).
+ * {@code app.idempotency.*}.
  *
  * @param retention how long a completed response is replayed for a repeated key
  * @param lockTimeout how long a request waits for a concurrent request with the same key

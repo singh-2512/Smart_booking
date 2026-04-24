@@ -16,7 +16,7 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * Refresh-cookie sessions, CSRF/Origin protection, logout, sessions, password change, email
- * verification, password reset and admin bootstrap (AUTH-02…09, AUTH-11/12/14, SEC-02/03/17).
+ * verification, password reset and admin bootstrap.
  */
 class AuthSessionIntegrationTest extends IntegrationTest {
 

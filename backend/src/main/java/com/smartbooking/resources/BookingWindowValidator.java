@@ -23,10 +23,10 @@ import java.util.Map;
 import org.springframework.stereotype.Component;
 
 /**
- * Decides whether {@code [start, end)} can be booked on a resource (RES-14, BOOK-05,
- * BOOK-06, D-10). It checks the request against the resource's rules; it does <b>not</b>
+ * Decides whether {@code [start, end)} can be booked on a resource.
+ * It checks the request against the resource's rules; it does <b>not</b>
  * check other bookings — conflicts are decided by the database exclusion constraint at
- * insert time (CONC-01), because any earlier check could be invalidated by a concurrent
+ * insert time, because any earlier check could be invalidated by a concurrent
  * transaction.
  *
  * <p>Time model: lengths are real elapsed time on the instant timeline; grid alignment

@@ -35,7 +35,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Resource administration (RES-01, RES-09/10, UI-09). Every path is under
+ * Resource administration. Every path is under
  * {@code /api/v1/admin/**}, which {@code SecurityConfig} restricts to {@code ROLE_ADMIN}.
  */
 @ApiProcess
@@ -114,7 +114,7 @@ public class AdminResourceController {
     }
 
     /**
-     * Replaces the photograph (RES-12). The body is the raw image (JPEG, PNG or WebP, at most
+     * Replaces the photograph. The body is the raw image (JPEG, PNG or WebP, at most
      * {@code app.media.max-photo-size}); its leading bytes must match the declared type.
      */
     @PutMapping(path = "/{id}/photo", consumes = {MediaType.IMAGE_JPEG_VALUE, MediaType.IMAGE_PNG_VALUE, "image/webp"})

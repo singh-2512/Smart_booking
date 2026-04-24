@@ -2,7 +2,7 @@ package com.smartbooking.resources;
 
 import java.util.List;
 
-/** Descriptive fields of a resource, as supplied by an administrator (RES-02..07). */
+/** Descriptive fields of a resource, as supplied by an administrator. */
 public record ResourceDetails(
         String name,
         String description,

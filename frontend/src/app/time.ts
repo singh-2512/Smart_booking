@@ -1,5 +1,5 @@
 /**
- * Date and time display (UI-04, Part B3). Every booking time is shown in the resource's own
+ * Date and time display. Every booking time is shown in the resource's own
  * IANA zone with the zone named explicitly; when the viewer's browser zone differs, the
  * viewer's local equivalent is shown as well. All arithmetic uses instants from the API —
  * never local "add 24 hours" maths — so DST days render correctly.

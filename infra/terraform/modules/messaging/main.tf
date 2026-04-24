@@ -1,5 +1,5 @@
-# Notification queue with dead-letter queue (AWS-10, OUTBOX-06) — same settings as the local
-# ElasticMQ configuration (infra/local-aws/elasticmq.conf) — and the SES sending identity (AWS-11).
+# Notification queue with dead-letter queue — same settings as the local
+# ElasticMQ configuration (infra/local-aws/elasticmq.conf) — and the SES sending identity.
 
 resource "aws_sqs_queue" "dlq" {
   name                      = "${var.name}-notifications-dlq"
@@ -30,7 +30,7 @@ resource "aws_sqs_queue_redrive_allow_policy" "dlq" {
 
 # ---------------------------------------------------------------- SES
 # Domain identity with Easy DKIM. Leaving the SES sandbox (sending to unverified recipients) is an
-# account-level request that Terraform cannot make; see docs/deployment.md.
+# account-level request that Terraform cannot make; request it in the SES console before going live.
 resource "aws_sesv2_email_identity" "domain" {
   email_identity         = var.mail_domain
   configuration_set_name = aws_sesv2_configuration_set.this.configuration_set_name

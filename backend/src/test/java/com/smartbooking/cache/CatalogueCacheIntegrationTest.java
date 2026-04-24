@@ -23,7 +23,7 @@ import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactor
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** Cache-aside catalogue on real Redis (REDIS-01…03, REDIS-10 for the catalogue). */
+/** Cache-aside catalogue on real Redis. */
 class CatalogueCacheIntegrationTest extends IntegrationTest {
 
     @Autowired

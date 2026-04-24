@@ -1,4 +1,4 @@
--- Deterministic demo data for local development and tests (LOCAL-02). Loaded only when
+-- Deterministic demo data for local development and tests. Loaded only when
 -- the local or test profile adds classpath:db/seed to spring.flyway.locations; never in prod.
 -- Repeatable migration: Flyway re-applies it when this file changes, so every statement is
 -- an idempotent upsert keyed by fixed ids.

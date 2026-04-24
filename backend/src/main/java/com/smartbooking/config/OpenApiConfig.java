@@ -9,7 +9,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * OpenAPI document (API-04), served at {@code /api/v1/docs/openapi.json}. Bearer JWT is the
+ * OpenAPI document, served at {@code /api/v1/docs/openapi.json}. Bearer JWT is the
  * default security requirement; public endpoints override it with an empty requirement.
  * Error responses are described from the Problem Details handlers (RFC 9457).
  */

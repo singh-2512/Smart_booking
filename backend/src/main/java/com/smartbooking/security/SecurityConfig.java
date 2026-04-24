@@ -28,7 +28,7 @@ public class SecurityConfig {
     SecurityFilterChain apiSecurityFilterChain(HttpSecurity http, ProblemSecurityHandlers problems) throws Exception {
         http
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .csrf(csrf -> csrf.disable()) // Bearer-token API; cookie endpoints get dedicated CSRF/Origin checks in AUTH-T002.
+                .csrf(csrf -> csrf.disable()) // Bearer-token API; cookie endpoints get dedicated CSRF/Origin checks (CsrfGuard).
                 .httpBasic(basic -> basic.disable())
                 .formLogin(form -> form.disable())
                 .headers(Customizer.withDefaults())

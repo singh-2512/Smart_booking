@@ -17,7 +17,7 @@ import {
   TableScroll,
 } from '../../components/ui.tsx';
 
-/** Booking confirmation and details (Part B3 screen 3, UI-05/06). */
+/** Booking confirmation and details. */
 export function BookingPage() {
   const { id = '' } = useParams();
   const queryClient = useQueryClient();
@@ -151,7 +151,7 @@ export function BookingPage() {
   );
 }
 
-/** Upcoming and past bookings with cancellation (Part B3 screen 4, UI-06/07). */
+/** Upcoming and past bookings with cancellation. */
 export function MyBookingsPage() {
   const [when, setWhen] = useState<'upcoming' | 'past'>('upcoming');
   const [page, setPage] = useState(0);

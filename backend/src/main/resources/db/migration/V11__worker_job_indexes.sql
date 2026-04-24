@@ -1,5 +1,5 @@
 -- ---------------------------------------------------------------------------------------
--- Indexes for the worker's periodic jobs (BOOK-T005, DB-04). Due holds already have
+-- Indexes for the worker's periodic jobs. Due holds already have
 -- bookings_due_holds_idx (V4) and expired idempotency records idempotency_records_expiry_idx (V5).
 -- ---------------------------------------------------------------------------------------
 

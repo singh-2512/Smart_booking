@@ -19,7 +19,7 @@ import java.util.concurrent.Future;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
-/** Waitlist join, FIFO atomic promotion, accept/decline/expiry and races (WAIT-01…12, D-04). */
+/** Waitlist join, FIFO atomic promotion, accept/decline/expiry and races. */
 class WaitlistIntegrationTest extends IntegrationTest {
 
     private HttpResponse<String> hold(TestUser user, UUID resource, Instant start, Instant end) throws Exception {

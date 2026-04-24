@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Waitlist endpoints (WAIT-01…08). Another user's entry is a 404. */
+/** Waitlist endpoints. Another user's entry is a 404. */
 @ApiProcess
 @RestController
 @RequestMapping("/api/v1/waitlist")

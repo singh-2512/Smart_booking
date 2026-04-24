@@ -25,8 +25,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
- * Concurrency guarantees through the full HTTP stack and real PostgreSQL (CONC-05, CONC-06,
- * IDEM-06). Every test checks the database invariant directly afterwards — never only the
+ * Concurrency guarantees through the full HTTP stack and real PostgreSQL.
+ * Every test checks the database invariant directly afterwards — never only the
  * HTTP status codes.
  */
 class ConcurrencyIntegrationTest extends IntegrationTest {

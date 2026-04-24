@@ -36,7 +36,7 @@ public interface BookingRepository extends JpaRepository<Booking, UUID> {
 
     /**
      * Holds on {@code resourceId} that overlap {@code [start, end)} and whose expiry has passed,
-     * locked {@code FOR UPDATE} (CONC-03). Run inside the hold transaction before inserting:
+     * locked {@code FOR UPDATE}. Run inside the hold transaction before inserting:
      * the caller expires them so they stop blocking the interval. If another transaction
      * expires or confirms one concurrently, the lock makes this one wait and PostgreSQL
      * re-checks the {@code WHERE} clause against the committed row, so a row is never expired

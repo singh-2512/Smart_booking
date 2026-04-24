@@ -9,7 +9,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
-/** The published OpenAPI document covers the API and its security model (API-04). */
+/** The published OpenAPI document covers the API and its security model. */
 class OpenApiIntegrationTest extends IntegrationTest {
 
     @Test

@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Local "production-like" frontend: static build served by nginx, which also proxies
-# /api to the backend so the browser sees one origin, as CloudFront does in AWS (D-02).
+# /api to the backend so the browser sees one origin, as CloudFront does in AWS.
 # In AWS the same dist/ output is uploaded to S3 instead; this image is local-only.
 
 FROM node:24.22.1-alpine AS build

@@ -13,6 +13,7 @@ RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -ntp package -DskipTests \
     && java -Djarmode=tools -jar target/smart-booking-backend-*.jar extract --layers --launcher --destination extracted
 
 FROM eclipse-temurin:25.0.4.1_1-jre-noble
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
 RUN groupadd --system app && useradd --system --gid app --no-create-home app
 WORKDIR /app
 # Layers ordered from least to most frequently changed so rebuilds reuse cached layers.

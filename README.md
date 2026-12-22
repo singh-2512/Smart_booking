@@ -3,7 +3,7 @@
 **A booking system for rooms, desks and courts where two active bookings of the same space can never
 overlap, because PostgreSQL itself rejects the second one.**
 
-[![CI](https://github.com/Anonymous2512/Smart_booking/actions/workflows/ci.yml/badge.svg)](https://github.com/Anonymous2512/Smart_booking/actions/workflows/ci.yml)
+[![CI](https://github.com/singh-2512/Smart_booking/actions/workflows/ci.yml/badge.svg)](https://github.com/singh-2512/Smart_booking/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Users search spaces, see availability in the space's own time zone, hold a slot for a few minutes,

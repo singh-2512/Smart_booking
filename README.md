@@ -1,13 +1,29 @@
 # Smart Booking
 
-Reservation system for meeting rooms, coworking desks and sports courts. Users search spaces, see
-availability in the space's own time zone, hold a slot for a few minutes, confirm it, cancel it, or
-join a waitlist for a taken slot. Admins manage spaces, opening hours, closures and booking rules,
-and can see every booking and an audit log.
+**A booking system for rooms, desks and courts where two active bookings of the same space can never
+overlap, because PostgreSQL itself rejects the second one.**
 
-The core guarantee is that two active bookings of the same space can never overlap. That is enforced
-by a PostgreSQL exclusion constraint, not by application checks, and it is tested with 100 concurrent
-requests for the same slot.
+[![CI](https://github.com/Anonymous2512/Smart_booking/actions/workflows/ci.yml/badge.svg)](https://github.com/Anonymous2512/Smart_booking/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+Users search spaces, see availability in the space's own time zone, hold a slot for a few minutes,
+confirm it, cancel it, or join a waitlist for a taken slot. Admins manage spaces, opening hours,
+closures and booking rules, and can see every booking and an audit log.
+
+The no-overlap guarantee is a PostgreSQL exclusion constraint, not an application check. An
+integration test sends 100 concurrent requests for the same slot and asserts exactly one `201`,
+99 `409`s and no overlapping rows anywhere in the table.
+
+## Key engineering decisions
+
+| Problem | What the code does | Where |
+|---|---|---|
+| Double booking under concurrency | `EXCLUDE USING gist (resource_id WITH =, tstzrange(start_at, end_at) WITH &&)` on active bookings; a transaction-scoped advisory lock per resource keeps contention orderly | [`V4__bookings.sql`](backend/src/main/resources/db/migration/V4__bookings.sql), [`ResourceLocks.java`](backend/src/main/java/com/smartbooking/bookings/ResourceLocks.java), [`ConcurrencyIntegrationTest.java`](backend/src/test/java/com/smartbooking/bookings/ConcurrencyIntegrationTest.java) |
+| Client retries creating duplicate holds | Idempotency keys stored in the same transaction as the booking; a repeated request returns the first result | [`IdempotencyService.java`](backend/src/main/java/com/smartbooking/idempotency/IdempotencyService.java) |
+| Lost emails if the worker crashes | Transactional outbox: the event row commits with the booking, a relay publishes it to SQS with a DLQ, the consumer drops duplicates per event and channel | [`outbox/`](backend/src/main/java/com/smartbooking/outbox), [`NotificationConsumer.java`](backend/src/main/java/com/smartbooking/notifications/NotificationConsumer.java) |
+| Freed slots going to waste | A cancellation or expired hold offers the slot to the first person on the waitlist in the same transaction | [`WaitlistService.java`](backend/src/main/java/com/smartbooking/waitlist/WaitlistService.java) |
+| Stolen refresh tokens | Short-lived access tokens kept in memory; an HttpOnly refresh cookie rotates on every use, and reuse of an old token revokes the whole token family and writes an audit event | [`RefreshTokenService.java`](backend/src/main/java/com/smartbooking/auth/RefreshTokenService.java) |
+| Abuse of public endpoints | Redis-backed rate limits, e.g. registration at 10 per hour per address | [`ratelimit/`](backend/src/main/java/com/smartbooking/ratelimit) |
 
 ## Stack
 
@@ -19,14 +35,19 @@ requests for the same slot.
 
 ## How it works
 
-```
-browser -> edge (nginx locally, CloudFront in AWS) -+- /*        React app
-                                                    +- /api/*    API
-                                                    +- /media/*  photos (S3)
-
-API    -> PostgreSQL (source of truth), Redis (catalogue cache, rate limits), S3 (photos)
-worker -> outbox relay -> SQS (+ DLQ) -> notification consumer -> email
-       -> hold and offer expiry, clean-up jobs
+```mermaid
+flowchart LR
+  B[Browser] --> E["Edge<br/>nginx locally, CloudFront in AWS"]
+  E -- "/*" --> F[React app]
+  E -- "/api/*" --> A[API]
+  E -- "/media/*" --> S3[(S3 photos)]
+  A --> PG[(PostgreSQL<br/>source of truth)]
+  A --> R[(Redis<br/>catalogue cache, rate limits)]
+  A --> S3
+  W[Worker] --> PG
+  W -- outbox relay --> Q[[SQS + DLQ]]
+  Q --> N[Notification consumer] --> M[Email]
+  W -. hold and offer expiry, clean-up .-> PG
 ```
 
 - The API and the worker are the same image started with `APP_RUNTIME_ROLE=API` or `WORKER`.
@@ -83,6 +104,19 @@ python scripts/clean_clone_check.py              # fresh clone + .env.example + 
 Registration is rate limited to 10 per hour per address, so running the E2E suite many times in a row
 against the same stack will eventually get `429`.
 
+CI runs eight jobs on every push:
+
+| Job | Checks |
+|---|---|
+| Backend | build, unit and Testcontainers integration tests |
+| Frontend | lint, formatting, type check, unit and accessibility tests, production build |
+| Database migrations | apply to an empty database, re-run, validate |
+| End-to-end | Playwright and axe against the full Compose stack |
+| Container images | build and vulnerability scan (Trivy) |
+| Secret scan | full git history |
+| Terraform | fmt, validate, misconfiguration scan |
+| Compose | file validation |
+
 ## Deploying to AWS
 
 The Terraform in `infra/terraform` has not been applied; applying it creates billable resources.
@@ -115,3 +149,7 @@ tests/e2e/       Playwright tests
 tests/load/      k6 scenarios
 scripts/         query-plan, chaos, observability and clean-clone scripts
 ```
+
+## License
+
+[MIT](LICENSE)
